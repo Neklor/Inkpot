@@ -19,6 +19,28 @@ QPixmap createPixmap()
     return pixmap;
 }
 
+// The two squares of the chequer that stands for nothing being there. One
+// definition for the colour button, the tool icons and the canvas, so a
+// see-through area looks the same wherever it is shown.
+const QColor kChequerDark(0xBD, 0xBD, 0xC2);
+const QColor kChequerLight(0xEC, 0xEC, 0xF0);
+
+// The chequer filling a square icon. The squares are sized from the icon so
+// a small one still shows a few of them rather than one grey field.
+void fillChequer(QPainter &painter, int size)
+{
+    const int square = qMax(3, size / 4);
+    for (int y = 0; y < size; y += square) {
+        for (int x = 0; x < size; x += square) {
+            const bool dark = ((x / square) + (y / square)) % 2 == 0;
+            painter.fillRect(x, y, square, square, dark ? kChequerDark : kChequerLight);
+        }
+    }
+}
+
+// Dark enough to read on the chequer, which is light whatever the theme is.
+const QColor kSwatchEdge(0x40, 0x40, 0x44);
+
 QPen outlinePen(const QColor &color, qreal width = 5.0)
 {
     QPen pen(color, width);
@@ -210,17 +232,21 @@ QIcon text(const QColor &color)
     return QIcon(pixmap);
 }
 
-QIcon bucket(const QColor &accent, const QColor &outline)
-{
-    QPixmap pixmap = createPixmap();
-    QPainter painter(&pixmap);
-    painter.setRenderHint(QPainter::Antialiasing, true);
+namespace {
 
-    // Puddle and the stream feeding it, both in the chosen colour. They are
-    // drawn first so the bucket covers where the stream leaves its mouth.
-    painter.setPen(Qt::NoPen);
-    painter.setBrush(accent);
-    painter.drawEllipse(QPointF(32.0, 55.0), 21.0, 6.5);
+// The bucket and what it pours. poured fills the puddle and the stream,
+// standing fills what sits in its mouth. The two are separate because the
+// mouth is drawn in a turned coordinate system, where a patterned brush would
+// come out crooked. outlinePoured draws a line around the puddle as well,
+// which a pale pattern needs to keep its shape at the size of a toolbar.
+void paintBucket(QPainter &painter, const QBrush &poured, const QBrush &standing,
+                 const QColor &outline, bool outlinePoured)
+{
+    // Puddle and the stream feeding it, as one outline so no seam shows
+    // between them. They are drawn first so the bucket covers where the
+    // stream leaves its mouth.
+    QPainterPath puddle;
+    puddle.addEllipse(QPointF(32.0, 55.0), 21.0, 6.5);
 
     QPainterPath stream;
     stream.moveTo(26.0, 33.0);
@@ -228,7 +254,10 @@ QIcon bucket(const QColor &accent, const QColor &outline)
     stream.lineTo(40.0, 55.0);
     stream.quadTo(37.0, 44.0, 40.0, 32.0);
     stream.closeSubpath();
-    painter.drawPath(stream);
+
+    painter.setPen(outlinePoured ? QPen(outline, 2.5) : QPen(Qt::NoPen));
+    painter.setBrush(poured);
+    painter.drawPath(puddle.united(stream));
 
     // The bucket, tipped over so its mouth points down to the left, right
     // above where the stream starts. Turning it the other way would put the
@@ -253,13 +282,36 @@ QIcon bucket(const QColor &accent, const QColor &outline)
     // Paint standing in the mouth.
     const QRectF mouth(-17.5, -20.0, 35.0, 12.0);
     painter.setPen(Qt::NoPen);
-    painter.setBrush(accent);
+    painter.setBrush(standing);
     painter.drawEllipse(mouth);
     painter.setPen(QPen(outline, 3.0));
     painter.setBrush(Qt::NoBrush);
     painter.drawEllipse(mouth);
     painter.restore();
+}
 
+}   // namespace
+
+QIcon bucket(const QColor &accent, const QColor &outline)
+{
+    QPixmap pixmap = createPixmap();
+    QPainter painter(&pixmap);
+    painter.setRenderHint(QPainter::Antialiasing, true);
+    paintBucket(painter, accent, accent, outline, false);
+    painter.end();
+    return QIcon(pixmap);
+}
+
+QIcon eraseBucket(const QColor &outline)
+{
+    QPixmap pixmap = createPixmap();
+    QPainter painter(&pixmap);
+    painter.setRenderHint(QPainter::Antialiasing, true);
+
+    // What runs out of this bucket is the chequer: the puddle shows it, while
+    // the mouth, which is drawn turned, gets the plain lighter square of the
+    // same pattern rather than a crooked one.
+    paintBucket(painter, chequer(7), kChequerLight, outline, true);
     painter.end();
     return QIcon(pixmap);
 }
@@ -506,19 +558,51 @@ QIcon swatch(const QColor &color, int size)
     // covers it completely, so this costs nothing where there is nothing to
     // show, and a see-through one lets it come through exactly as much as it
     // lets anything else through.
-    const int square = qMax(3, size / 4);
-    for (int y = 0; y < size; y += square) {
-        for (int x = 0; x < size; x += square) {
-            const bool dark = ((x / square) + (y / square)) % 2 == 0;
-            painter.fillRect(x, y, square, square,
-                             dark ? QColor(0xBD, 0xBD, 0xC2) : QColor(0xEC, 0xEC, 0xF0));
-        }
-    }
+    fillChequer(painter, size);
     painter.fillRect(0, 0, size, size, color);
 
-    painter.setPen(QPen(QColor(0x40, 0x40, 0x44), 1.0));
+    painter.setPen(QPen(kSwatchEdge, 1.0));
     painter.setBrush(Qt::NoBrush);
     painter.drawRect(0, 0, size - 1, size - 1);
+    painter.end();
+
+    return QIcon(pixmap);
+}
+
+QBrush chequer(int square)
+{
+    const int side = qMax(2, square);
+    QPixmap tile(side * 2, side * 2);
+    QPainter painter(&tile);
+    painter.fillRect(0, 0, side, side, kChequerLight);
+    painter.fillRect(side, side, side, side, kChequerLight);
+    painter.fillRect(side, 0, side, side, kChequerDark);
+    painter.fillRect(0, side, side, side, kChequerDark);
+    painter.end();
+    return QBrush(tile);
+}
+
+QIcon transparentPage(int size)
+{
+    const int side = qMax(12, size);
+    QPixmap pixmap(side, side);
+    QPainter painter(&pixmap);
+    painter.setRenderHint(QPainter::Antialiasing, true);
+
+    // The chequer is the page that is no longer there; the disc on it is
+    // what was drawn, which stays. Together they say what the button is
+    // about. A plain square would only say "a colour", which is the button
+    // standing next to it.
+    fillChequer(painter, side);
+
+    const qreal inset = side * 0.22;
+    painter.setPen(Qt::NoPen);
+    painter.setBrush(kSwatchEdge);
+    painter.drawEllipse(QRectF(inset, inset, side - inset * 2.0, side - inset * 2.0));
+
+    painter.setPen(QPen(kSwatchEdge, 1.0));
+    painter.setBrush(Qt::NoBrush);
+    painter.drawRect(0, 0, side - 1, side - 1);
     painter.end();
 
     return QIcon(pixmap);

@@ -43,6 +43,10 @@
         <source>Reorder objects</source>
         <translation>Réordonner les objets</translation>
     </message>
+    <message>
+        <source>Erase area</source>
+        <translation>Effacer la zone</translation>
+    </message>
 </context>
 <context>
     <name>CanvasView</name>
@@ -80,6 +84,14 @@
     <message>
         <source>Set the line</source>
         <translation>Définir la ligne</translation>
+    </message>
+    <message>
+        <source>Transparent background</source>
+        <translation>Fond transparent</translation>
+    </message>
+    <message>
+        <source>White background</source>
+        <translation>Fond blanc</translation>
     </message>
 </context>
 <context>
@@ -198,10 +210,6 @@
         <translation>Co&amp;ller</translation>
     </message>
     <message>
-        <source>&amp;Print...</source>
-        <translation>Im&amp;primer…</translation>
-    </message>
-    <message>
         <source>&amp;Quit</source>
         <translation>&amp;Quitter</translation>
     </message>
@@ -248,10 +256,6 @@
     <message>
         <source>&amp;Fit in Window</source>
         <translation>A&amp;juster à la fenêtre</translation>
-    </message>
-    <message>
-        <source>&amp;Object List</source>
-        <translation>Liste des &amp;objets</translation>
     </message>
     <message>
         <source>&amp;Help</source>
@@ -619,6 +623,62 @@ Voulez-vous enregistrer les modifications ?</translation>
         <source>Draw line</source>
         <translation>Tracer une ligne</translation>
     </message>
+    <message>
+        <source>There is nothing to erase at this spot</source>
+        <translation>Il n&apos;y a rien à effacer à cet endroit</translation>
+    </message>
+    <message>
+        <source>P&amp;rint...</source>
+        <translation>Im&amp;primer…</translation>
+    </message>
+    <message>
+        <source>&amp;Transparent Background</source>
+        <translation>Fond &amp;transparent</translation>
+    </message>
+    <message>
+        <source>Make the white page see-through, shown as a chequer</source>
+        <translation>Rendre la page blanche transparente — affichée en damier</translation>
+    </message>
+    <message>
+        <source>Object &amp;List</source>
+        <translation>Liste des &amp;objets</translation>
+    </message>
+    <message>
+        <source>Fill with the Colour</source>
+        <translation>Remplir avec la couleur</translation>
+    </message>
+    <message>
+        <source>Erase the Area</source>
+        <translation>Effacer la zone</translation>
+    </message>
+    <message>
+        <source>%1 cannot carry a see-through background.</source>
+        <translation>%1 ne peut pas porter de fond transparent.</translation>
+    </message>
+    <message>
+        <source>The background comes out white in the exported file. PNG, WebP and TIFF keep it.</source>
+        <translation>Le fond sera blanc dans le fichier exporté. PNG, WebP et TIFF le conservent.</translation>
+    </message>
+    <message>
+        <source>Export Anyway</source>
+        <translation>Exporter quand même</translation>
+    </message>
+    <message>
+        <source>Erase Area</source>
+        <translation>Effacer la zone</translation>
+    </message>
+    <message>
+        <source>Erase an enclosed area - works across objects</source>
+        <translation>Effacer une zone fermée - fonctionne à travers les objets</translation>
+    </message>
+    <message>
+        <source>The background is see-through — click for a white page</source>
+        <translation>Le fond est transparent — cliquez pour une page blanche</translation>
+    </message>
+    <message>
+        <source>Make the background see-through</source>
+        <translation>Rendre le fond transparent</translation>
+    </message>
 </context>
 <context>
     <name>NewCanvasDialog</name>
@@ -654,10 +714,6 @@ Voulez-vous enregistrer les modifications ?</translation>
         <translation>Objets</translation>
     </message>
     <message>
-        <source>&amp;Rename Object</source>
-        <translation>Reno&amp;mmer l&apos;objet</translation>
-    </message>
-    <message>
         <source>Give the selected object a name</source>
         <translation>Donner un nom à l&apos;objet sélectionné</translation>
     </message>
@@ -676,6 +732,10 @@ Voulez-vous enregistrer les modifications ?</translation>
     <message>
         <source>Send the selected objects one place back</source>
         <translation>Reculer les objets sélectionnés d&apos;un rang</translation>
+    </message>
+    <message>
+        <source>Rena&amp;me Object</source>
+        <translation>Reno&amp;mmer l&apos;objet</translation>
     </message>
 </context>
 <context>

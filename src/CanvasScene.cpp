@@ -11,6 +11,7 @@
 #include <QTimer>
 
 #include "FillItem.h"
+#include "Icons.h"
 #include "ShapeItem.h"
 #include "FloodFill.h"
 #include "ImageItem.h"
@@ -171,10 +172,13 @@ void CanvasScene::updateSceneRect()
 void CanvasScene::newDocument(const QSize &size)
 {
     clearObjects();
+    m_transparentBackground = false;
     applyPageSize(QSize(qMax(int(kMinimumSide), size.width()),
                         qMax(int(kMinimumSide), size.height())));
     m_undoStack->clear();
     m_uncommitted.clear();
+    update();
+    emit backgroundChanged();
 }
 
 void CanvasScene::setPageSize(const QSize &size)
@@ -232,6 +236,34 @@ void CanvasScene::setAspectRatioLocked(bool locked)
     m_aspectLocked = locked;
     if (locked && m_pageSize.height() > 0)
         m_lockedRatio = double(m_pageSize.width()) / m_pageSize.height();
+}
+
+void CanvasScene::setTransparentBackground(bool transparent)
+{
+    if (transparent == m_transparentBackground)
+        return;
+
+    // The background is part of the drawing and is kept in the project file,
+    // so switching it belongs in the history like any other change. Without
+    // that, an undo right after a switch would take back the step before it
+    // and leave the background where it was.
+    m_undoStack->push(new BackgroundCommand(this, m_transparentBackground, transparent));
+}
+
+void CanvasScene::applyTransparentBackground(bool transparent)
+{
+    if (transparent == m_transparentBackground)
+        return;
+
+    m_transparentBackground = transparent;
+    update();
+    emit backgroundChanged();
+    emit edited();
+}
+
+QColor CanvasScene::pageBackground() const
+{
+    return m_transparentBackground ? QColor(Qt::transparent) : QColor(Qt::white);
 }
 
 // ------------------------------------------------------------- Canvas size
@@ -793,11 +825,12 @@ bool CanvasScene::setStackOrder(const QList<QGraphicsItem *> &topFirst)
     return true;
 }
 
-bool CanvasScene::fillAt(const QPointF &scenePos, const QColor &color, int tolerance)
+QPainterPath CanvasScene::enclosedAreaAt(const QPointF &scenePos, int tolerance,
+                                         const QColor &unchanged)
 {
     const QRectF page = pageRect();
-    if (!color.isValid() || !page.contains(scenePos))
-        return false;
+    if (!page.contains(scenePos))
+        return QPainterPath();
 
     // The area is found on a picture drawn larger than the canvas. The outline
     // follows the pixels of that picture, so the finer they are the smaller
@@ -810,24 +843,28 @@ bool CanvasScene::fillAt(const QPointF &scenePos, const QColor &color, int toler
     while (sampling > 1 && page.width() * page.height() * sampling * sampling > budget)
         --sampling;
 
+    // The picture is drawn on white whatever the background is set to. An
+    // empty page and a hole that was erased into the drawing then count as
+    // one area, which is what a click on either of them means.
     const QImage picture = renderPage(Qt::white, sampling);
     if (picture.isNull())
-        return false;
+        return QPainterPath();
 
     const QPoint start(qRound((scenePos.x() - page.left()) * sampling),
                        qRound((scenePos.y() - page.top()) * sampling));
     if (!picture.rect().contains(start))
-        return false;
+        return QPainterPath();
 
-    // Clicking a spot that already has the colour would change nothing.
-    if (QColor::fromRgba(picture.pixel(start)) == color)
-        return false;
+    // Clicking a spot that already has the colour would change nothing, and
+    // finding the area is the expensive part - so this comes before it.
+    if (unchanged.isValid() && QColor::fromRgba(picture.pixel(start)) == unchanged)
+        return QPainterPath();
 
     // Growing by one canvas pixel tucks the fill under the antialiased edges
     // that bound it, which is why the step counts in the enlarged picture.
     QPainterPath region = FloodFill::regionAt(picture, start, tolerance, sampling);
     if (region.isEmpty())
-        return false;
+        return QPainterPath();
 
     QTransform toCanvas;
     toCanvas.scale(1.0 / sampling, 1.0 / sampling);
@@ -847,9 +884,35 @@ bool CanvasScene::fillAt(const QPointF &scenePos, const QColor &color, int toler
     // abruptly than it did before.
     region = FloodFill::traced(region, 60.0);
 
-    auto *item = new FillItem(region.translated(page.topLeft()), color);
-    addObjectUndoable(item, tr("Fill area"));
+    return region.translated(page.topLeft());
+}
+
+bool CanvasScene::fillAt(const QPointF &scenePos, const QColor &color, int tolerance)
+{
+    if (!color.isValid())
+        return false;
+
+    const QPainterPath region = enclosedAreaAt(scenePos, tolerance, color);
+    if (region.isEmpty())
+        return false;
+
+    addObjectUndoable(new FillItem(region, color), tr("Fill area"));
     return true;
+}
+
+bool CanvasScene::eraseAreaAt(const QPointF &scenePos, int tolerance)
+{
+    const QPainterPath region = enclosedAreaAt(scenePos, tolerance);
+    if (region.isEmpty())
+        return false;
+
+    // The area is taken out of every object it covers, the same way the
+    // eraser does it: each object keeps its own shape, the hole is a mask
+    // over it, and the step can be undone. A see-through colour could not do
+    // this - it would add an object on top that covers nothing.
+    beginErase();
+    eraseWithPath(region);
+    return endErase(tr("Erase area"));
 }
 
 void CanvasScene::beginErase()
@@ -866,7 +929,7 @@ void CanvasScene::beginErase()
     }
 }
 
-void CanvasScene::endErase()
+bool CanvasScene::endErase(const QString &text)
 {
     QList<QGraphicsItem *> changed;
     QList<QPainterPath> before;
@@ -884,8 +947,11 @@ void CanvasScene::endErase()
     m_eraseItems.clear();
     m_eraseBefore.clear();
 
-    if (!changed.isEmpty())
-        m_undoStack->push(new EraseCommand(this, changed, before, after));
+    if (changed.isEmpty())
+        return false;
+
+    m_undoStack->push(new EraseCommand(this, changed, before, after, text));
+    return true;
 }
 
 void CanvasScene::eraseWithPath(const QPainterPath &scenePath)
@@ -996,7 +1062,26 @@ void CanvasScene::drawBackground(QPainter *painter, const QRectF &rect)
     painter->setPen(Qt::NoPen);
     painter->setBrush(QColor(0, 0, 0, 70));
     painter->drawRect(pageRect().translated(5.0, 5.0));
-    painter->setBrush(Qt::white);
+
+    if (m_transparentBackground) {
+        // The chequer that stands for nothing being there, in the size it has
+        // on screen rather than on the canvas: squares that grew and shrank
+        // with the zoom would be a coarse grid at one end and a grey mush at
+        // the other. It is anchored to the top left corner of the page, so it
+        // travels with the canvas instead of crawling over it while scrolling.
+        const QRect area = painter->worldTransform().mapRect(pageRect()).toAlignedRect();
+        painter->save();
+        painter->setWorldTransform(QTransform());
+        painter->setBrushOrigin(area.topLeft());
+        painter->setBrush(Icons::chequer());
+        painter->drawRect(area);
+        painter->restore();
+    } else {
+        painter->setBrush(Qt::white);
+        painter->drawRect(pageRect());
+    }
+
+    painter->setBrush(Qt::NoBrush);
     painter->setPen(QPen(QColor(0x5a, 0x5c, 0x62), 0.0));
     painter->drawRect(pageRect());
     painter->restore();
@@ -1015,6 +1100,12 @@ QJsonObject CanvasScene::toJson() const
     canvas[QStringLiteral("height")] = m_pageSize.height();
     canvas[QStringLiteral("aspectLocked")] = m_aspectLocked;
     canvas[QStringLiteral("lockedRatio")] = m_lockedRatio;
+
+    // Written only when it is on, so a drawing on the white page gives the
+    // same file it always did - and an older Inkpot, which does not know the
+    // key, opens one with a see-through background on white.
+    if (m_transparentBackground)
+        canvas[QStringLiteral("transparentBackground")] = true;
     root[QStringLiteral("canvas")] = canvas;
 
     QList<QGraphicsItem *> all = objects();
@@ -1069,6 +1160,8 @@ bool CanvasScene::fromJson(const QJsonObject &json, QString *error)
     const QJsonObject canvas = json.value(QStringLiteral("canvas")).toObject();
     m_lockedRatio = canvas.value(QStringLiteral("lockedRatio")).toDouble(16.0 / 9.0);
     m_aspectLocked = canvas.value(QStringLiteral("aspectLocked")).toBool(false);
+    m_transparentBackground =
+        canvas.value(QStringLiteral("transparentBackground")).toBool(false);
     setPageSize(QSize(canvas.value(QStringLiteral("width")).toInt(1280),
                       canvas.value(QStringLiteral("height")).toInt(720)));
 
@@ -1122,6 +1215,7 @@ bool CanvasScene::fromJson(const QJsonObject &json, QString *error)
     m_uncommitted.clear();
 
     emit pageRectChanged();
+    emit backgroundChanged();
     emit objectsChanged();
     return true;
 }

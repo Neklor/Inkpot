@@ -205,11 +205,14 @@ void CanvasView::mousePressEvent(QMouseEvent *event)
             event->accept();
             return;
 
-        case Tool::Fill:
-            if (!m_canvas->fillAt(scenePos, m_toolColor))
+        case Tool::Fill: {
+            const bool done = m_fillErases ? m_canvas->eraseAreaAt(scenePos)
+                                           : m_canvas->fillAt(scenePos, m_toolColor);
+            if (!done)
                 emit fillRejected();
             event->accept();
             return;
+        }
 
         case Tool::Shape:
             m_shapeOrigin = scenePos;

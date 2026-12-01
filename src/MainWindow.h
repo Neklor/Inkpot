@@ -75,6 +75,9 @@ private:
     void createShapeTool(QToolBar *toolBar, const QColor &symbolColor);
     void updateShapeAction();
     void chooseToolColor();
+    void setFillErases(bool erases);
+    void updateFillAction();
+    void updateBackgroundControls();
     void drawExactLine();
     void applyOpacity(int percent);
     void updateOpacityMenu(const QColor &shown);
@@ -101,6 +104,10 @@ private:
     QAction *m_pasteAction = nullptr;
     QToolButton *m_colorButton = nullptr;
     QMenu *m_opacityMenu = nullptr;
+    QAction *m_transparentAction = nullptr;
+    QToolButton *m_backgroundButton = nullptr;
+    QAction *m_fillColorAction = nullptr;
+    QAction *m_fillEraseAction = nullptr;
 
     // Where the last exact line ended, so the next one can carry on from
     // there. That is what makes a run of walls or a frame bearable.

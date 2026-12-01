@@ -40,6 +40,10 @@ and Debian as a `.deb` package. To install it, simply open the downloaded file.
   picture of the whole canvas. An area enclosed by several overlapping objects
   is therefore filled as one; the result is again an object of its own that
   can be worked with.
+* The bucket also works the other way round. In its erasing mode, picked from
+  the little menu beside the button, it takes the area it finds out of
+  everything beneath it instead of covering it with a colour - the fill that
+  looks erased. The objects keep their shape, as they do under the eraser.
 * Captions can be edited again with a double click, even once they have been
   erased into.
 
@@ -68,11 +72,17 @@ and Debian as a `.deb` package. To install it, simply open the downloaded file.
 * It sits fixed in the top left corner, resized with the handles on its right
   and bottom edge or by typing the size in the status bar.
 * Lockable aspect ratio, with the current ratio shown as 4:3, 16:9 and so on
+* The white page can be made see-through, shown as the usual chequer. The
+  button sits beside the colour, and View > Transparent Background does the
+  same.
 
 **Files**
 * Project format `*.ipot` (JSON)
 * Opens HEIF and HEIC pictures (what phones write by default)
-* Exports as PNG, JPEG and BMP
+* Exports as PNG, JPEG, BMP, TIFF and WebP, as far as the installed Qt image
+  plugins can write them
+* A see-through background survives as PNG, WebP or TIFF. JPEG and BMP have
+  no alpha channel; the export says so and the background comes out white.
 * Copy to clipboard, paste, print
 
 ## Installing
@@ -359,6 +369,10 @@ heruntergeladene Datei öffnen.
   dem gezeichneten Bild der gesamten Arbeitsfläche. Eine Fläche, die mehrere
   überlappende Objekte gemeinsam einschließen, wird daher als eine gefüllt;
   das Ergebnis ist wieder ein eigenes Objekt, mit dem man interagieren kann.
+* Der Farbeimer kann auch andersherum: In seiner Radier-Betriebsart, wählbar
+  über das kleine Menü neben dem Knopf, nimmt er die gefundene Fläche aus
+  allem darunter heraus, statt sie einzufärben - die Füllung, die aussieht wie
+  radiert. Die Objekte behalten ihre Form, wie unter dem Radiergummi auch.
 * Beschriftungen lassen sich per Doppelklick wieder bearbeiten, auch wenn sie
   bereits radiert worden sind.
 
@@ -389,11 +403,18 @@ heruntergeladene Datei öffnen.
 * Sie liegt fest in der linken oberen Ecke, veränderbar über die Anfasspunkte an
   rechter und unterer Kante oder durch Eingabe der Größe in der Fußzeile.
 * Feststellbares Seitenverhältnis, mit Anzeige als 4:3, 16:9 und so weiter
+* Die weiße Seite lässt sich durchsichtig schalten und wird dann als das
+  übliche Karomuster gezeigt. Der Knopf sitzt neben der Farbe, Ansicht >
+  Transparenter Hintergrund tut dasselbe.
 
 **Dateien**
 * Projektformat `*.ipot` (JSON)
 * Öffnet HEIF- und HEIC-Bilder (Standard Apple Format)
-* Export in die Bildformate PNG, JPEG und BMP
+* Export in die Bildformate PNG, JPEG, BMP, TIFF und WebP, soweit die
+  installierten Qt-Bildmodule sie schreiben können
+* Ein durchsichtiger Hintergrund bleibt in PNG, WebP und TIFF erhalten. JPEG
+  und BMP haben keinen Alphakanal; der Export sagt das und der Hintergrund
+  wird weiß.
 * In die Zwischenablage kopieren, einfügen, drucken
 
 ## Installieren

@@ -101,7 +101,7 @@ ObjectListDock::ObjectListDock(CanvasScene *scene, QWidget *parent)
             .arg(text, action->shortcut().toString(QKeySequence::NativeText));
     };
 
-    m_renameAction = new QAction(tr("&Rename Object"), this);
+    m_renameAction = new QAction(tr("Rena&me Object"), this);
     m_renameAction->setShortcut(QKeySequence(Qt::Key_F2));
     m_renameAction->setToolTip(withKey(tr("Give the selected object a name"), m_renameAction));
     connect(m_renameAction, &QAction::triggered, this, &ObjectListDock::startRenaming);

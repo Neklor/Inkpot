@@ -1,5 +1,6 @@
 #pragma once
 
+#include <QBrush>
 #include <QCursor>
 #include <QIcon>
 
@@ -31,6 +32,10 @@ QIcon text(const QColor &color);      // Text
 // Paint bucket pouring the currently chosen colour. As with the brush, the
 // outline follows the theme so the icon reads on any background.
 QIcon bucket(const QColor &accent, const QColor &outline);
+
+// The same bucket in its erasing mode: what it pours is the chequer that
+// stands for nothing being there, so the picture says what the tool does.
+QIcon eraseBucket(const QColor &outline);
 QIcon plus(const QColor &color);      // New
 QIcon folder(const QColor &color);    // Open
 QIcon picture(const QColor &color);   // an image object in the list
@@ -43,6 +48,17 @@ QIcon fromPath(const QPainterPath &path, const QColor &accent, const QColor &out
 // The colour as it is shown on a button: drawn over the chequer that stands
 // for what is not there, so a colour you can see through looks like one.
 QIcon swatch(const QColor &color, int size = 24);
+
+// The chequer that stands for nothing being there, as a brush: light grey and
+// off-white squares of the given side length, the same two colours the colour
+// button already shows behind a see-through colour. The canvas paints a
+// see-through background with it.
+QBrush chequer(int square = 12);
+
+// The see-through background as a button: a filled disc, standing for what
+// has been drawn, over the chequer that stands for the page behind it being
+// gone. The disc is what keeps this apart from a plain colour swatch.
+QIcon transparentPage(int size = 24);
 
 // Moving an object through the stack: a plain arrow over a line that stands
 // for the rest of the drawing.

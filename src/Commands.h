@@ -104,12 +104,14 @@ private:
     QColor m_after;
 };
 
-// One stroke of the eraser, however many objects it reached.
+// One stroke of the eraser, however many objects it reached. The bucket in
+// its erasing mode ends up here as well and names the entry itself.
 class EraseCommand : public QUndoCommand
 {
 public:
     EraseCommand(CanvasScene *scene, const QList<QGraphicsItem *> &items,
-                 const QList<QPainterPath> &before, const QList<QPainterPath> &after);
+                 const QList<QPainterPath> &before, const QList<QPainterPath> &after,
+                 const QString &text = QString());
 
     void undo() override;
     void redo() override;
@@ -135,6 +137,22 @@ private:
     CanvasScene *m_scene;
     QSize m_before;
     QSize m_after;
+};
+
+// The white page becoming see-through, or the other way round. The background
+// is kept in the project file like everything else, so it belongs here.
+class BackgroundCommand : public QUndoCommand
+{
+public:
+    BackgroundCommand(CanvasScene *scene, bool before, bool after);
+
+    void undo() override;
+    void redo() override;
+
+private:
+    CanvasScene *m_scene;
+    bool m_before;
+    bool m_after;
 };
 
 // The text of a caption, taken when editing ends.

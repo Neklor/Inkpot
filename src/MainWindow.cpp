@@ -27,6 +27,7 @@
 #include <QPixmap>
 #include <QPrintDialog>
 #include <QPrinter>
+#include <QPushButton>
 #include <QSaveFile>
 #include <QSpinBox>
 #include <QSettings>
@@ -75,6 +76,28 @@ public:
         return QProxyStyle::pixelMetric(metric, option, widget);
     }
 };
+
+// Which of the formats the export offers can carry a see-through background.
+// Measured by writing a half transparent picture with each of them and
+// reading it back again: PNG, WebP and TIFF keep the alpha channel, JPEG has
+// none by design and BMP drops it.
+bool keepsTransparency(const QString &suffix)
+{
+    const QString lower = suffix.toLower();
+    return lower == QLatin1String("png") || lower == QLatin1String("webp")
+           || lower == QLatin1String("tif") || lower == QLatin1String("tiff");
+}
+
+// The name of a format as it is spoken, for a message about it.
+QString formatName(const QString &suffix)
+{
+    const QString lower = suffix.toLower();
+    if (lower == QLatin1String("jpg") || lower == QLatin1String("jpeg"))
+        return QStringLiteral("JPEG");
+    if (lower == QLatin1String("tif") || lower == QLatin1String("tiff"))
+        return QStringLiteral("TIFF");
+    return lower.toUpper();
+}
 
 const char *kProjectSuffix = "ipot";
 
@@ -125,12 +148,18 @@ MainWindow::MainWindow(QWidget *parent)
     connect(m_scene, &CanvasScene::selectionChanged, this, &MainWindow::updateObjectInfo);
     connect(m_scene, &CanvasScene::objectPropertiesChanged, this, &MainWindow::updateObjectControls);
     connect(m_view, &CanvasView::zoomChanged, this, &MainWindow::updateZoomInfo);
+    connect(m_scene, &CanvasScene::backgroundChanged, this,
+            &MainWindow::updateBackgroundControls);
     connect(m_view, &CanvasView::fillRejected, this, [this] {
-        statusBar()->showMessage(tr("There is nothing to fill at this spot"), 3000);
+        statusBar()->showMessage(m_view->fillErases()
+                                     ? tr("There is nothing to erase at this spot")
+                                     : tr("There is nothing to fill at this spot"),
+                                 3000);
     });
 
     resize(1200, 820);
     restoreLayout();
+    updateBackgroundControls();
     updateSizeControls();
     updateObjectInfo();
     updateZoomInfo(m_view->zoomFactor());
@@ -217,7 +246,7 @@ void MainWindow::createActions()
 
     fileMenu->addSeparator();
 
-    QAction *printAction = fileMenu->addAction(tr("&Print..."));
+    QAction *printAction = fileMenu->addAction(tr("P&rint..."));
     printAction->setShortcut(QKeySequence::Print);
     connect(printAction, &QAction::triggered, this, &MainWindow::print);
 
@@ -287,10 +316,22 @@ void MainWindow::createActions()
 
     viewMenu->addSeparator();
 
+    // The background belongs to the drawing rather than to the window, but
+    // this is where one looks for how the canvas is shown. The toolbar
+    // carries the same action as a button.
+    m_transparentAction = viewMenu->addAction(tr("&Transparent Background"));
+    m_transparentAction->setCheckable(true);
+    m_transparentAction->setStatusTip(tr("Make the white page see-through, shown as a chequer"));
+    connect(m_transparentAction, &QAction::triggered, this,
+            [this](bool on) { m_scene->setTransparentBackground(on); });
+
+    viewMenu->addSeparator();
+
     // The dock supplies its own show and hide entry, which also carries the
-    // right checked state.
+    // right checked state. Its access key is the L: the O is taken by Zoom
+    // Out, and a duplicate within one menu leaves both unreachable.
     QAction *listAction = m_objectList->toggleViewAction();
-    listAction->setText(tr("&Object List"));
+    listAction->setText(tr("Object &List"));
     viewMenu->addAction(listAction);
 
     QMenu *helpMenu = menuBar()->addMenu(tr("&Help"));
@@ -488,6 +529,38 @@ void MainWindow::createToolBar()
                      int(CanvasView::Tool::Fill));
     m_fillAction = m_toolGroup->actions().last();
 
+    // The bucket has two ways to work: pour the colour into the area it
+    // finds, or take that area out of everything beneath it. The second is
+    // what a fill that looks erased really is, and it is a mode of this tool
+    // rather than a colour of its own - a fully see-through colour would only
+    // put an invisible object on top and cover nothing at all.
+    auto *fillMenu = new QMenu(this);
+    auto *fillModes = new QActionGroup(this);
+    fillModes->setExclusive(true);
+
+    m_fillColorAction = fillMenu->addAction(tr("Fill with the Colour"));
+    m_fillEraseAction = fillMenu->addAction(tr("Erase the Area"));
+    m_fillEraseAction->setIcon(Icons::eraseBucket(symbolColor));
+    for (QAction *mode : { m_fillColorAction, m_fillEraseAction }) {
+        mode->setCheckable(true);
+        fillModes->addAction(mode);
+    }
+    m_fillColorAction->setChecked(!m_view->fillErases());
+    m_fillEraseAction->setChecked(m_view->fillErases());
+
+    connect(m_fillColorAction, &QAction::triggered, this, [this] { setFillErases(false); });
+    connect(m_fillEraseAction, &QAction::triggered, this, [this] { setFillErases(true); });
+
+    auto *roomyFill = new RoomyStyle;
+    roomyFill->setParent(this);
+    fillMenu->setStyle(roomyFill);
+
+    if (auto *button = qobject_cast<QToolButton *>(toolBar->widgetForAction(m_fillAction))) {
+        button->setMenu(fillMenu);
+        button->setPopupMode(QToolButton::MenuButtonPopup);
+        button->setStyle(roomyFill);
+    }
+
     createShapeTool(toolBar, symbolColor);
 
     createToolAction(toolBar, tr("Text"), Icons::text(symbolColor), QStringLiteral("T"),
@@ -529,6 +602,22 @@ void MainWindow::createToolBar()
 
     toolBar->addWidget(m_colorButton);
     updateColorButton();
+
+    // Beside the colour you draw with, the page you draw it on. It is a
+    // button of its own rather than the entry from the View menu put in the
+    // toolbar: here the chequer has to be shown, so the button is not taken
+    // for another colour, while in the menu that picture would take the
+    // place of the tick and leave both states looking alike. Both drive the
+    // scene, and both are set from it again, so they cannot drift apart.
+    m_backgroundButton = new QToolButton(this);
+    m_backgroundButton->setAutoRaise(true);
+    m_backgroundButton->setCheckable(true);
+    m_backgroundButton->setIconSize(QSize(24, 24));
+    m_backgroundButton->setIcon(Icons::transparentPage(24));
+    connect(m_backgroundButton, &QToolButton::toggled, this,
+            [this](bool on) { m_scene->setTransparentBackground(on); });
+    toolBar->addWidget(m_backgroundButton);
+    updateBackgroundControls();
 
     toolBar->addWidget(new QLabel(tr(" Size: "), this));
     m_toolSizeSpin = new QDoubleSpinBox(this);
@@ -749,7 +838,29 @@ void MainWindow::exportImage()
         path += QLatin1Char('.') + suffix;
     }
 
-    const QImage image = m_scene->renderPage(Qt::white);
+    // A see-through background survives only in a format that has an alpha
+    // channel. Rather than quietly handing out a white picture, say so and
+    // let the export be called off.
+    const QString chosen = QFileInfo(path).suffix();
+    const bool keepsAlpha = keepsTransparency(chosen);
+
+    if (m_scene->transparentBackground() && !keepsAlpha) {
+        QMessageBox box(this);
+        box.setIcon(QMessageBox::Warning);
+        box.setWindowTitle(tr("Export"));
+        box.setText(tr("%1 cannot carry a see-through background.").arg(formatName(chosen)));
+        box.setInformativeText(tr("The background comes out white in the exported file. "
+                                  "PNG, WebP and TIFF keep it."));
+        QPushButton *anyway = box.addButton(tr("Export Anyway"), QMessageBox::AcceptRole);
+        box.addButton(QMessageBox::Cancel);
+        box.setDefaultButton(anyway);
+        box.exec();
+        if (box.clickedButton() != anyway)
+            return;
+    }
+
+    const QImage image = m_scene->renderPage(keepsAlpha ? m_scene->pageBackground()
+                                                        : QColor(Qt::white));
     if (image.isNull() || !image.save(path)) {
         QMessageBox::warning(this, tr("Export"),
                              tr("The file %1 could not be written.")
@@ -764,7 +875,7 @@ void MainWindow::copyToClipboard()
     // With a selection: only the selected objects, otherwise the whole canvas.
     QImage image = m_scene->renderSelection();
     if (image.isNull())
-        image = m_scene->renderPage(Qt::white);
+        image = m_scene->renderPage(m_scene->pageBackground());
 
     if (image.isNull())
         return;
@@ -798,6 +909,7 @@ void MainWindow::print()
     if (dialog.exec() != QDialog::Accepted)
         return;
 
+    // Always on white: paper is, and a printer has no way to leave a hole.
     const QImage image = m_scene->renderPage(Qt::white);
     if (image.isNull())
         return;
@@ -1154,9 +1266,60 @@ void MainWindow::updateColorButton()
     const QColor symbolColor = palette().color(QPalette::ButtonText);
     if (m_brushAction)
         m_brushAction->setIcon(Icons::brush(m_view->toolColor(), symbolColor));
-    if (m_fillAction)
-        m_fillAction->setIcon(Icons::bucket(m_view->toolColor(), symbolColor));
+    updateFillAction();
     updateShapeAction();
+}
+
+void MainWindow::setFillErases(bool erases)
+{
+    m_view->setFillErases(erases);
+
+    // Picking a mode also reaches for the tool, the way picking a shape does.
+    m_view->setTool(CanvasView::Tool::Fill);
+    if (m_fillAction)
+        m_fillAction->setChecked(true);
+    updateFillAction();
+}
+
+// The button shows which of the two the bucket would do, in the colour it
+// would use - or pouring the chequer when it erases instead.
+void MainWindow::updateFillAction()
+{
+    const QColor symbolColor = palette().color(QPalette::ButtonText);
+    const bool erases = m_view->fillErases();
+
+    if (m_fillColorAction)
+        m_fillColorAction->setIcon(Icons::bucket(m_view->toolColor(), symbolColor));
+
+    if (!m_fillAction)
+        return;
+
+    m_fillAction->setIcon(erases ? Icons::eraseBucket(symbolColor)
+                                 : Icons::bucket(m_view->toolColor(), symbolColor));
+    m_fillAction->setToolTip(
+        QStringLiteral("%1 (F)\n%2")
+            .arg(erases ? tr("Erase Area") : tr("Fill"),
+                 erases ? tr("Erase an enclosed area - works across objects")
+                        : tr("Fill an enclosed area - works across objects")));
+}
+
+void MainWindow::updateBackgroundControls()
+{
+    if (!m_transparentAction)
+        return;
+
+    const bool transparent = m_scene->transparentBackground();
+    m_transparentAction->setChecked(transparent);
+
+    if (!m_backgroundButton)
+        return;
+
+    // Setting it back from the scene must not look like someone pressing it.
+    const QSignalBlocker quiet(m_backgroundButton);
+    m_backgroundButton->setChecked(transparent);
+    m_backgroundButton->setToolTip(
+        transparent ? tr("The background is see-through — click for a white page")
+                    : tr("Make the background see-through"));
 }
 
 QString MainWindow::aspectRatioText(const QSize &size)

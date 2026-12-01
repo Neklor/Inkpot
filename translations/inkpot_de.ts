@@ -1,4 +1,5 @@
-<?xml version='1.0' encoding='utf-8'?>
+<?xml version="1.0" encoding="utf-8"?>
+<!DOCTYPE TS>
 <TS version="2.1" language="de_DE">
 <context>
     <name>CanvasScene</name>
@@ -42,6 +43,10 @@
         <source>Reorder objects</source>
         <translation>Objekte umsortieren</translation>
     </message>
+    <message>
+        <source>Erase area</source>
+        <translation>Fläche radieren</translation>
+    </message>
 </context>
 <context>
     <name>CanvasView</name>
@@ -79,6 +84,14 @@
     <message>
         <source>Set the line</source>
         <translation>Linie setzen</translation>
+    </message>
+    <message>
+        <source>Transparent background</source>
+        <translation>Transparenter Hintergrund</translation>
+    </message>
+    <message>
+        <source>White background</source>
+        <translation>Weißer Hintergrund</translation>
     </message>
 </context>
 <context>
@@ -197,10 +210,6 @@
         <translation>Ein&amp;fügen</translation>
     </message>
     <message>
-        <source>&amp;Print...</source>
-        <translation>&amp;Drucken ...</translation>
-    </message>
-    <message>
         <source>&amp;Quit</source>
         <translation>&amp;Beenden</translation>
     </message>
@@ -249,10 +258,6 @@
         <translation>&amp;Einpassen</translation>
     </message>
     <message>
-        <source>&amp;Object List</source>
-        <translation>Objekt&amp;liste</translation>
-    </message>
-    <message>
         <source>&amp;Help</source>
         <translation>&amp;Hilfe</translation>
     </message>
@@ -273,8 +278,8 @@
         <translation>Über Inkpot</translation>
     </message>
     <message>
-        <source>&lt;h3&gt;Inkpot %1&lt;/h3&gt;&lt;p&gt;A small paint program in which everything you draw stays an object of its own.&lt;/p&gt;&lt;p&gt;Copyright © %2 %3&lt;/p&gt;&lt;p&gt;Licensed under the GNU General Public License, version 3.&lt;/p&gt;&lt;p&gt;&lt;a href="%4"&gt;%4&lt;/a&gt;&lt;/p&gt;</source>
-        <translation>&lt;h3&gt;Inkpot %1&lt;/h3&gt;&lt;p&gt;Ein kleines Malprogramm, in dem alles Gemalte ein eigenes Objekt bleibt.&lt;/p&gt;&lt;p&gt;Copyright © %2 %3&lt;/p&gt;&lt;p&gt;Veröffentlicht unter der GNU General Public License, Fassung 3.&lt;/p&gt;&lt;p&gt;&lt;a href="%4"&gt;%4&lt;/a&gt;&lt;/p&gt;</translation>
+        <source>&lt;h3&gt;Inkpot %1&lt;/h3&gt;&lt;p&gt;A small paint program in which everything you draw stays an object of its own.&lt;/p&gt;&lt;p&gt;Copyright © %2 %3&lt;/p&gt;&lt;p&gt;Licensed under the GNU General Public License, version 3.&lt;/p&gt;&lt;p&gt;&lt;a href=&quot;%4&quot;&gt;%4&lt;/a&gt;&lt;/p&gt;</source>
+        <translation>&lt;h3&gt;Inkpot %1&lt;/h3&gt;&lt;p&gt;Ein kleines Malprogramm, in dem alles Gemalte ein eigenes Objekt bleibt.&lt;/p&gt;&lt;p&gt;Copyright © %2 %3&lt;/p&gt;&lt;p&gt;Veröffentlicht unter der GNU General Public License, Fassung 3.&lt;/p&gt;&lt;p&gt;&lt;a href=&quot;%4&quot;&gt;%4&lt;/a&gt;&lt;/p&gt;</translation>
     </message>
     <message>
         <source>Shape</source>
@@ -618,6 +623,62 @@ Möchtest Du die Änderungen speichern?</translation>
         <source>Draw line</source>
         <translation>Linie zeichnen</translation>
     </message>
+    <message>
+        <source>There is nothing to erase at this spot</source>
+        <translation>Hier gibt es nichts zu radieren</translation>
+    </message>
+    <message>
+        <source>P&amp;rint...</source>
+        <translation>&amp;Drucken ...</translation>
+    </message>
+    <message>
+        <source>&amp;Transparent Background</source>
+        <translation>&amp;Transparenter Hintergrund</translation>
+    </message>
+    <message>
+        <source>Make the white page see-through, shown as a chequer</source>
+        <translation>Die weiße Seite durchsichtig machen — dargestellt als Karomuster</translation>
+    </message>
+    <message>
+        <source>Object &amp;List</source>
+        <translation>Objekt&amp;liste</translation>
+    </message>
+    <message>
+        <source>Fill with the Colour</source>
+        <translation>Mit der Farbe füllen</translation>
+    </message>
+    <message>
+        <source>Erase the Area</source>
+        <translation>Die Fläche radieren</translation>
+    </message>
+    <message>
+        <source>%1 cannot carry a see-through background.</source>
+        <translation>%1 kann keinen durchsichtigen Hintergrund tragen.</translation>
+    </message>
+    <message>
+        <source>The background comes out white in the exported file. PNG, WebP and TIFF keep it.</source>
+        <translation>In der Exportdatei wird der Hintergrund weiß. PNG, WebP und TIFF behalten ihn.</translation>
+    </message>
+    <message>
+        <source>Export Anyway</source>
+        <translation>Trotzdem exportieren</translation>
+    </message>
+    <message>
+        <source>Erase Area</source>
+        <translation>Fläche radieren</translation>
+    </message>
+    <message>
+        <source>Erase an enclosed area - works across objects</source>
+        <translation>Eine geschlossene Fläche ausradieren - wirkt objektübergreifend</translation>
+    </message>
+    <message>
+        <source>The background is see-through — click for a white page</source>
+        <translation>Der Hintergrund ist durchsichtig — für eine weiße Seite klicken</translation>
+    </message>
+    <message>
+        <source>Make the background see-through</source>
+        <translation>Den Hintergrund durchsichtig machen</translation>
+    </message>
 </context>
 <context>
     <name>NewCanvasDialog</name>
@@ -653,10 +714,6 @@ Möchtest Du die Änderungen speichern?</translation>
         <translation>Objekte</translation>
     </message>
     <message>
-        <source>&amp;Rename Object</source>
-        <translation>Objekt &amp;umbenennen</translation>
-    </message>
-    <message>
         <source>Give the selected object a name</source>
         <translation>Dem ausgewählten Objekt einen Namen geben</translation>
     </message>
@@ -675,6 +732,10 @@ Möchtest Du die Änderungen speichern?</translation>
     <message>
         <source>Send the selected objects one place back</source>
         <translation>Die ausgewählten Objekte eine Ebene nach hinten stellen</translation>
+    </message>
+    <message>
+        <source>Rena&amp;me Object</source>
+        <translation>Objekt &amp;umbenennen</translation>
     </message>
 </context>
 <context>

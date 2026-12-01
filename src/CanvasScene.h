@@ -1,5 +1,6 @@
 #pragma once
 
+#include <QColor>
 #include <QGraphicsScene>
 #include <QJsonObject>
 #include <QList>
@@ -39,6 +40,17 @@ public:
     void setPageSize(const QSize &size);
     void setPageWidth(int width);
     void setPageHeight(int height);
+
+    // A see-through background in place of the white page. The canvas shows
+    // it as the chequer that stands for nothing being there, and an export
+    // carries it as a real alpha channel - in the formats that have one.
+    bool transparentBackground() const { return m_transparentBackground; }
+    void setTransparentBackground(bool transparent);
+    void applyTransparentBackground(bool transparent);
+
+    // What the page is rendered on: nothing at all while the background is
+    // see-through, white otherwise.
+    QColor pageBackground() const;
 
     bool aspectRatioLocked() const { return m_aspectLocked; }
     void setAspectRatioLocked(bool locked);
@@ -110,11 +122,20 @@ public:
     // is nothing to fill at that spot.
     bool fillAt(const QPointF &scenePos, const QColor &color, int tolerance = 24);
 
+    // The bucket in its erasing mode: the same area, taken out of everything
+    // beneath it instead of being covered with a colour. That is what a fill
+    // that looks erased really is - a fully see-through colour would only add
+    // an invisible object on top and cover nothing. Returns false when there
+    // is nothing to erase at that spot.
+    bool eraseAreaAt(const QPointF &scenePos, int tolerance = 24);
+
     // Erasing inside the objects. One drag of the eraser becomes one entry in
-    // the history, however many objects it reached.
+    // the history, however many objects it reached. endErase() reports
+    // whether anything was erased at all, and names the entry when the step
+    // was not a drag of the eraser.
     void beginErase();
     void eraseWithPath(const QPainterPath &scenePath);
-    void endErase();
+    bool endErase(const QString &text = QString());
 
     // Moving objects with the mouse, recorded as one entry.
     void beginObjectMove();
@@ -137,6 +158,7 @@ public:
 
 signals:
     void pageRectChanged();
+    void backgroundChanged();   // white or see-through
     void objectsChanged();
     void objectPropertiesChanged();   // colour or font size of the selection
     void edited();          // there are unsaved changes
@@ -152,7 +174,16 @@ private:
     void updateSceneRect();
     void prepareObject(QGraphicsItem *item);
 
+    // The enclosed area around a spot, in canvas coordinates, as the bucket
+    // sees it. Empty when there is nothing there - or when the spot already
+    // carries unchanged, since finding the area is the expensive part and a
+    // fill in the colour that is already there would change nothing. Pass an
+    // invalid colour to skip that test.
+    QPainterPath enclosedAreaAt(const QPointF &scenePos, int tolerance,
+                                const QColor &unchanged = QColor());
+
     QSize m_pageSize = QSize(1280, 720);
+    bool m_transparentBackground = false;
     bool m_aspectLocked = false;
     double m_lockedRatio = 16.0 / 9.0;
     bool m_renderingToImage = false;

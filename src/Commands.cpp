@@ -170,8 +170,9 @@ void ColorCommand::undo()
 // ------------------------------------------------------------------ Erasing
 
 EraseCommand::EraseCommand(CanvasScene *scene, const QList<QGraphicsItem *> &items,
-                           const QList<QPainterPath> &before, const QList<QPainterPath> &after)
-    : QUndoCommand(QCoreApplication::translate("Commands", "Erase"))
+                           const QList<QPainterPath> &before, const QList<QPainterPath> &after,
+                           const QString &text)
+    : QUndoCommand(text.isEmpty() ? QCoreApplication::translate("Commands", "Erase") : text)
     , m_scene(scene)
     , m_items(items)
     , m_before(before)
@@ -203,6 +204,20 @@ PageSizeCommand::PageSizeCommand(CanvasScene *scene, const QSize &before, const 
 
 void PageSizeCommand::redo() { m_scene->applyPageSize(m_after); }
 void PageSizeCommand::undo() { m_scene->applyPageSize(m_before); }
+
+// -------------------------------------------------------------- Background
+
+BackgroundCommand::BackgroundCommand(CanvasScene *scene, bool before, bool after)
+    : QUndoCommand(after ? QCoreApplication::translate("Commands", "Transparent background")
+                         : QCoreApplication::translate("Commands", "White background"))
+    , m_scene(scene)
+    , m_before(before)
+    , m_after(after)
+{
+}
+
+void BackgroundCommand::redo() { m_scene->applyTransparentBackground(m_after); }
+void BackgroundCommand::undo() { m_scene->applyTransparentBackground(m_before); }
 
 // --------------------------------------------------------------------- Text
 

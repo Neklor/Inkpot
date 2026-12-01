@@ -50,6 +50,12 @@ public:
     bool shapesFilled() const { return m_shapesFilled; }
     void setShapesFilled(bool filled) { m_shapesFilled = filled; }
 
+    // What the bucket does with the area it finds: cover it with the colour,
+    // or take it out of everything beneath it. The second is the fill that
+    // looks erased.
+    bool fillErases() const { return m_fillErases; }
+    void setFillErases(bool erases) { m_fillErases = erases; }
+
     double zoomFactor() const;
     void setZoomFactor(double factor);
     void zoomIn();
@@ -60,7 +66,8 @@ public:
 signals:
     void zoomChanged(double factor);
 
-    // Raised when the bucket found nothing to fill at the clicked spot.
+    // Raised when the bucket found nothing to work on at the clicked spot,
+    // whichever of its two modes it is in.
     void fillRejected();
 
 protected:
@@ -85,6 +92,7 @@ private:
     QPointF m_shapeOrigin;
     ShapeItem::Kind m_shapeKind = ShapeItem::Kind::Rectangle;
     bool m_shapesFilled = true;
+    bool m_fillErases = false;
     bool m_erasing = false;
     QPointF m_lastErasePos;
 
