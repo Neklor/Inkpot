@@ -38,10 +38,14 @@ modules:
     config-opts:
       - -DCMAKE_BUILD_TYPE=Release
     sources:
+      # Bei jeder Veröffentlichung mitziehen. Der Commit ist der, auf den der
+      # Tag zeigt - und weil die Tags annotiert sind, liefert ihn nur
+      #   git rev-parse v<Version>^{commit}
+      # und nicht git rev-parse v<Version>.
       - type: git
         url: https://github.com/Neklor/Inkpot.git
-        tag: v1.0.0
-        commit: a9c5e98ee9cdbb0c628a9d29f06696e6d5b95135
+        tag: v1.4.0
+        commit: c49ac05c1c42a55b62bfb160bd0b97a4b8f4f3af
 
       # Zum Bauen aus dem Arbeitsverzeichnis stattdessen:
       # - type: dir

@@ -4,6 +4,10 @@ build-*/
 cmake-build-*/
 out/
 
+# Zwischenspeicher von flatpak-builder, der im Wurzelverzeichnis entsteht,
+# wenn man den Befehl aus dem Kopf des Manifests ausführt.
+.flatpak-builder/
+
 # CMake
 CMakeCache.txt
 CMakeFiles/
