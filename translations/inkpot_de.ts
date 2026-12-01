@@ -636,10 +636,6 @@ Möchtest Du die Änderungen speichern?</translation>
         <translation>&amp;Transparenter Hintergrund</translation>
     </message>
     <message>
-        <source>Make the white page see-through, shown as a chequer</source>
-        <translation>Die weiße Seite durchsichtig machen — dargestellt als Karomuster</translation>
-    </message>
-    <message>
         <source>Object &amp;List</source>
         <translation>Objekt&amp;liste</translation>
     </message>
@@ -650,10 +646,6 @@ Möchtest Du die Änderungen speichern?</translation>
     <message>
         <source>Erase the Area</source>
         <translation>Die Fläche radieren</translation>
-    </message>
-    <message>
-        <source>%1 cannot carry a see-through background.</source>
-        <translation>%1 kann keinen durchsichtigen Hintergrund tragen.</translation>
     </message>
     <message>
         <source>The background comes out white in the exported file. PNG, WebP and TIFF keep it.</source>
@@ -672,12 +664,20 @@ Möchtest Du die Änderungen speichern?</translation>
         <translation>Eine geschlossene Fläche ausradieren - wirkt objektübergreifend</translation>
     </message>
     <message>
-        <source>The background is see-through — click for a white page</source>
-        <translation>Der Hintergrund ist durchsichtig — für eine weiße Seite klicken</translation>
+        <source>Make the white page transparent, shown as a chequer</source>
+        <translation>Die weiße Seite transparent machen — dargestellt als Karomuster</translation>
     </message>
     <message>
-        <source>Make the background see-through</source>
-        <translation>Den Hintergrund durchsichtig machen</translation>
+        <source>%1 cannot carry a transparent background.</source>
+        <translation>%1 kann keinen transparenten Hintergrund tragen.</translation>
+    </message>
+    <message>
+        <source>The background is transparent — click for a white page</source>
+        <translation>Der Hintergrund ist transparent — für eine weiße Seite klicken</translation>
+    </message>
+    <message>
+        <source>Make the background transparent</source>
+        <translation>Den Hintergrund transparent machen</translation>
     </message>
 </context>
 <context>

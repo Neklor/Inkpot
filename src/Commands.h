@@ -139,7 +139,7 @@ private:
     QSize m_after;
 };
 
-// The white page becoming see-through, or the other way round. The background
+// The white page becoming transparent, or the other way round. The background
 // is kept in the project file like everything else, so it belongs here.
 class BackgroundCommand : public QUndoCommand
 {

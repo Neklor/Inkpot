@@ -51,11 +51,11 @@ QIcon swatch(const QColor &color, int size = 24);
 
 // The chequer that stands for nothing being there, as a brush: light grey and
 // off-white squares of the given side length, the same two colours the colour
-// button already shows behind a see-through colour. The canvas paints a
-// see-through background with it.
+// button already shows behind a transparent colour. The canvas paints a
+// transparent background with it.
 QBrush chequer(int square = 12);
 
-// The see-through background as a button: a filled disc, standing for what
+// The transparent background as a button: a filled disc, standing for what
 // has been drawn, over the chequer that stands for the page behind it being
 // gone. The disc is what keeps this apart from a plain colour swatch.
 QIcon transparentPage(int size = 24);

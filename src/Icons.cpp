@@ -21,7 +21,7 @@ QPixmap createPixmap()
 
 // The two squares of the chequer that stands for nothing being there. One
 // definition for the colour button, the tool icons and the canvas, so a
-// see-through area looks the same wherever it is shown.
+// transparent area looks the same wherever it is shown.
 const QColor kChequerDark(0xBD, 0xBD, 0xC2);
 const QColor kChequerLight(0xEC, 0xEC, 0xF0);
 
@@ -556,7 +556,7 @@ QIcon swatch(const QColor &color, int size)
 
     // The chequer is drawn first and the colour over it. An opaque colour
     // covers it completely, so this costs nothing where there is nothing to
-    // show, and a see-through one lets it come through exactly as much as it
+    // show, and a transparent one lets it come through exactly as much as it
     // lets anything else through.
     fillChequer(painter, size);
     painter.fillRect(0, 0, size, size, color);

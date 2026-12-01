@@ -9,23 +9,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
-- The white page can be made see-through. The button beside the colour, and
+- The white page can be made transparent. The button beside the colour, and
   Transparent Background in the View menu, turn it into the chequer that
   stands for nothing being there. The setting belongs to the drawing: it is
   kept in the project file and it can be undone. Exporting carries it into
   PNG, WebP and TIFF, which have an alpha channel. JPEG and BMP have none, so
   the export says plainly that the background will come out white and lets
-  the step be called off. Printing is always on white - paper is.
+  the step be called off.
 
 - The bucket can erase instead of fill. The little menu beside the button
   offers the two: pour the colour into the enclosed area, or take that area
   out of everything beneath it. The second is the fill that looks erased, and
   it works the way the eraser does - each object keeps its own shape, the
   hole is a mask over it, and one click is one step in the history. Over a
-  see-through background it leaves a real hole, which a PNG then carries.
-
-  A see-through colour cannot do this. An object painted in one would simply
-  be an invisible object lying on top of what it was meant to remove.
+  transparent background it leaves a real hole, which a PNG then carries.
 
 ### Fixed
 

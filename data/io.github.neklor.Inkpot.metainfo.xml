@@ -29,7 +29,7 @@
       <li>Shapes: rectangle, ellipse, triangle, heart and star</li>
       <li>The eraser and the bucket work across objects without destroying them</li>
       <li>The bucket can erase the area it finds instead of filling it</li>
-      <li>A see-through background, kept when exporting to PNG, WebP or TIFF</li>
+      <li>A transparent background, kept when exporting to PNG, WebP or TIFF</li>
       <li>Objects can be moved, scaled, turned and recoloured at any time</li>
       <li>Object list, undo and redo</li>
       <li>Opens HEIF and HEIC pictures from phones</li>
@@ -42,7 +42,7 @@
       <li>Formen: Rechteck, Ellipse, Dreieck, Herz und Stern</li>
       <li>Radiergummi und Farbeimer wirken objektübergreifend, ohne etwas zu zerstören</li>
       <li>Der Farbeimer kann die gefundene Fläche radieren statt sie zu füllen</li>
-      <li>Durchsichtiger Hintergrund, erhalten beim Export als PNG, WebP oder TIFF</li>
+      <li>Transparenter Hintergrund, erhalten beim Export als PNG, WebP oder TIFF</li>
       <li>Objekte lassen sich jederzeit verschieben, skalieren, drehen und umfärben</li>
       <li>Objektliste, Rückgängig und Wiederholen</li>
       <li>Öffnet HEIF- und HEIC-Bilder vom Telefon</li>

@@ -908,8 +908,8 @@ bool CanvasScene::eraseAreaAt(const QPointF &scenePos, int tolerance)
 
     // The area is taken out of every object it covers, the same way the
     // eraser does it: each object keeps its own shape, the hole is a mask
-    // over it, and the step can be undone. A see-through colour could not do
-    // this - it would add an object on top that covers nothing.
+    // over it, and the step can be undone. A fully transparent colour could
+    // not do this - it would add an object on top that covers nothing.
     beginErase();
     eraseWithPath(region);
     return endErase(tr("Erase area"));
@@ -1103,7 +1103,7 @@ QJsonObject CanvasScene::toJson() const
 
     // Written only when it is on, so a drawing on the white page gives the
     // same file it always did - and an older Inkpot, which does not know the
-    // key, opens one with a see-through background on white.
+    // key, opens one with a transparent background on white.
     if (m_transparentBackground)
         canvas[QStringLiteral("transparentBackground")] = true;
     root[QStringLiteral("canvas")] = canvas;

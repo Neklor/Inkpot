@@ -636,10 +636,6 @@ Do you want to save your changes?</source>
         <translation>Fondo &amp;transparente</translation>
     </message>
     <message>
-        <source>Make the white page see-through, shown as a chequer</source>
-        <translation>Hacer transparente la página blanca — se muestra como un damero</translation>
-    </message>
-    <message>
         <source>Object &amp;List</source>
         <translation>Lista de &amp;objetos</translation>
     </message>
@@ -650,10 +646,6 @@ Do you want to save your changes?</source>
     <message>
         <source>Erase the Area</source>
         <translation>Borrar el área</translation>
-    </message>
-    <message>
-        <source>%1 cannot carry a see-through background.</source>
-        <translation>%1 no puede llevar un fondo transparente.</translation>
     </message>
     <message>
         <source>The background comes out white in the exported file. PNG, WebP and TIFF keep it.</source>
@@ -672,11 +664,19 @@ Do you want to save your changes?</source>
         <translation>Borrar un área cerrada - funciona entre objetos</translation>
     </message>
     <message>
-        <source>The background is see-through — click for a white page</source>
+        <source>Make the white page transparent, shown as a chequer</source>
+        <translation>Hacer transparente la página blanca — se muestra como un damero</translation>
+    </message>
+    <message>
+        <source>%1 cannot carry a transparent background.</source>
+        <translation>%1 no puede llevar un fondo transparente.</translation>
+    </message>
+    <message>
+        <source>The background is transparent — click for a white page</source>
         <translation>El fondo es transparente — haz clic para una página blanca</translation>
     </message>
     <message>
-        <source>Make the background see-through</source>
+        <source>Make the background transparent</source>
         <translation>Hacer transparente el fondo</translation>
     </message>
 </context>

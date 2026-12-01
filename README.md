@@ -72,7 +72,7 @@ and Debian as a `.deb` package. To install it, simply open the downloaded file.
 * It sits fixed in the top left corner, resized with the handles on its right
   and bottom edge or by typing the size in the status bar.
 * Lockable aspect ratio, with the current ratio shown as 4:3, 16:9 and so on
-* The white page can be made see-through, shown as the usual chequer. The
+* The white page can be made transparent, shown as the usual chequer. The
   button sits beside the colour, and View > Transparent Background does the
   same.
 
@@ -81,7 +81,7 @@ and Debian as a `.deb` package. To install it, simply open the downloaded file.
 * Opens HEIF and HEIC pictures (what phones write by default)
 * Exports as PNG, JPEG, BMP, TIFF and WebP, as far as the installed Qt image
   plugins can write them
-* A see-through background survives as PNG, WebP or TIFF. JPEG and BMP have
+* A transparent background survives as PNG, WebP or TIFF. JPEG and BMP have
   no alpha channel; the export says so and the background comes out white.
 * Copy to clipboard, paste, print
 
@@ -403,7 +403,7 @@ heruntergeladene Datei öffnen.
 * Sie liegt fest in der linken oberen Ecke, veränderbar über die Anfasspunkte an
   rechter und unterer Kante oder durch Eingabe der Größe in der Fußzeile.
 * Feststellbares Seitenverhältnis, mit Anzeige als 4:3, 16:9 und so weiter
-* Die weiße Seite lässt sich durchsichtig schalten und wird dann als das
+* Die weiße Seite lässt sich transparent schalten und wird dann als das
   übliche Karomuster gezeigt. Der Knopf sitzt neben der Farbe, Ansicht >
   Transparenter Hintergrund tut dasselbe.
 
@@ -412,7 +412,7 @@ heruntergeladene Datei öffnen.
 * Öffnet HEIF- und HEIC-Bilder (Standard Apple Format)
 * Export in die Bildformate PNG, JPEG, BMP, TIFF und WebP, soweit die
   installierten Qt-Bildmodule sie schreiben können
-* Ein durchsichtiger Hintergrund bleibt in PNG, WebP und TIFF erhalten. JPEG
+* Ein transparenter Hintergrund bleibt in PNG, WebP und TIFF erhalten. JPEG
   und BMP haben keinen Alphakanal; der Export sagt das und der Hintergrund
   wird weiß.
 * In die Zwischenablage kopieren, einfügen, drucken

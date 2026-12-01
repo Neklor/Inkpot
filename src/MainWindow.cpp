@@ -77,7 +77,7 @@ public:
     }
 };
 
-// Which of the formats the export offers can carry a see-through background.
+// Which of the formats the export offers can carry a transparent background.
 // Measured by writing a half transparent picture with each of them and
 // reading it back again: PNG, WebP and TIFF keep the alpha channel, JPEG has
 // none by design and BMP drops it.
@@ -321,7 +321,7 @@ void MainWindow::createActions()
     // carries the same action as a button.
     m_transparentAction = viewMenu->addAction(tr("&Transparent Background"));
     m_transparentAction->setCheckable(true);
-    m_transparentAction->setStatusTip(tr("Make the white page see-through, shown as a chequer"));
+    m_transparentAction->setStatusTip(tr("Make the white page transparent, shown as a chequer"));
     connect(m_transparentAction, &QAction::triggered, this,
             [this](bool on) { m_scene->setTransparentBackground(on); });
 
@@ -532,7 +532,7 @@ void MainWindow::createToolBar()
     // The bucket has two ways to work: pour the colour into the area it
     // finds, or take that area out of everything beneath it. The second is
     // what a fill that looks erased really is, and it is a mode of this tool
-    // rather than a colour of its own - a fully see-through colour would only
+    // rather than a colour of its own - a fully transparent colour would only
     // put an invisible object on top and cover nothing at all.
     auto *fillMenu = new QMenu(this);
     auto *fillModes = new QActionGroup(this);
@@ -838,7 +838,7 @@ void MainWindow::exportImage()
         path += QLatin1Char('.') + suffix;
     }
 
-    // A see-through background survives only in a format that has an alpha
+    // A transparent background survives only in a format that has an alpha
     // channel. Rather than quietly handing out a white picture, say so and
     // let the export be called off.
     const QString chosen = QFileInfo(path).suffix();
@@ -848,7 +848,7 @@ void MainWindow::exportImage()
         QMessageBox box(this);
         box.setIcon(QMessageBox::Warning);
         box.setWindowTitle(tr("Export"));
-        box.setText(tr("%1 cannot carry a see-through background.").arg(formatName(chosen)));
+        box.setText(tr("%1 cannot carry a transparent background.").arg(formatName(chosen)));
         box.setInformativeText(tr("The background comes out white in the exported file. "
                                   "PNG, WebP and TIFF keep it."));
         QPushButton *anyway = box.addButton(tr("Export Anyway"), QMessageBox::AcceptRole);
@@ -909,7 +909,9 @@ void MainWindow::print()
     if (dialog.exec() != QDialog::Accepted)
         return;
 
-    // Always on white: paper is, and a printer has no way to leave a hole.
+    // Always on white. A printer cannot leave a hole, so an alpha channel
+    // would gain nothing here, and an opaque picture spares us depending on
+    // how a given print driver composites one.
     const QImage image = m_scene->renderPage(Qt::white);
     if (image.isNull())
         return;
@@ -1318,8 +1320,8 @@ void MainWindow::updateBackgroundControls()
     const QSignalBlocker quiet(m_backgroundButton);
     m_backgroundButton->setChecked(transparent);
     m_backgroundButton->setToolTip(
-        transparent ? tr("The background is see-through — click for a white page")
-                    : tr("Make the background see-through"));
+        transparent ? tr("The background is transparent — click for a white page")
+                    : tr("Make the background transparent"));
 }
 
 QString MainWindow::aspectRatioText(const QSize &size)

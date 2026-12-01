@@ -636,10 +636,6 @@ Voulez-vous enregistrer les modifications ?</translation>
         <translation>Fond &amp;transparent</translation>
     </message>
     <message>
-        <source>Make the white page see-through, shown as a chequer</source>
-        <translation>Rendre la page blanche transparente — affichée en damier</translation>
-    </message>
-    <message>
         <source>Object &amp;List</source>
         <translation>Liste des &amp;objets</translation>
     </message>
@@ -650,10 +646,6 @@ Voulez-vous enregistrer les modifications ?</translation>
     <message>
         <source>Erase the Area</source>
         <translation>Effacer la zone</translation>
-    </message>
-    <message>
-        <source>%1 cannot carry a see-through background.</source>
-        <translation>%1 ne peut pas porter de fond transparent.</translation>
     </message>
     <message>
         <source>The background comes out white in the exported file. PNG, WebP and TIFF keep it.</source>
@@ -672,11 +664,19 @@ Voulez-vous enregistrer les modifications ?</translation>
         <translation>Effacer une zone fermée - fonctionne à travers les objets</translation>
     </message>
     <message>
-        <source>The background is see-through — click for a white page</source>
+        <source>Make the white page transparent, shown as a chequer</source>
+        <translation>Rendre la page blanche transparente — affichée en damier</translation>
+    </message>
+    <message>
+        <source>%1 cannot carry a transparent background.</source>
+        <translation>%1 ne peut pas porter de fond transparent.</translation>
+    </message>
+    <message>
+        <source>The background is transparent — click for a white page</source>
         <translation>Le fond est transparent — cliquez pour une page blanche</translation>
     </message>
     <message>
-        <source>Make the background see-through</source>
+        <source>Make the background transparent</source>
         <translation>Rendre le fond transparent</translation>
     </message>
 </context>
