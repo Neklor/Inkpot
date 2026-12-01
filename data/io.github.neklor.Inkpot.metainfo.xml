@@ -85,6 +85,12 @@
   </screenshots>
 
   <releases>
+    <release version="1.4.0" date="2026-12-01">
+      <description>
+        <p>The background can be made transparent, and the bucket can erase the area it finds instead of filling it.</p>
+        <p xml:lang="de">Der Hintergrund lässt sich transparent schalten, und der Farbeimer kann die gefundene Fläche radieren statt sie zu füllen.</p>
+      </description>
+    </release>
     <release version="1.3.0" date="2026-11-22">
       <description>
         <p>A line can be drawn by its direction and length, and a colour can be made see-through in a step.</p>

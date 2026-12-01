@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.4.0] - 2026-12-01
+
 ### Added
 
 - The white page can be made transparent. The button beside the colour, and
@@ -200,7 +202,8 @@ First release.
   the toolbar so it cannot fall out of step, and an about dialog carrying
   version, author, licence and homepage.
 
-[Unreleased]: https://github.com/Neklor/Inkpot/compare/v1.3.0...HEAD
+[Unreleased]: https://github.com/Neklor/Inkpot/compare/v1.4.0...HEAD
+[1.4.0]: https://github.com/Neklor/Inkpot/releases/tag/v1.4.0
 [1.3.0]: https://github.com/Neklor/Inkpot/releases/tag/v1.3.0
 [1.2.0]: https://github.com/Neklor/Inkpot/releases/tag/v1.2.0
 [1.1.3]: https://github.com/Neklor/Inkpot/releases/tag/v1.1.3
