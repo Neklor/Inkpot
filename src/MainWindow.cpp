@@ -150,6 +150,21 @@ MainWindow::MainWindow(QWidget *parent)
     connect(m_view, &CanvasView::zoomChanged, this, &MainWindow::updateZoomInfo);
     connect(m_scene, &CanvasScene::backgroundChanged, this,
             &MainWindow::updateBackgroundControls);
+    connect(m_view, &CanvasView::cutRejected, this, [this] {
+        statusBar()->showMessage(tr("There is nothing in that area to take"), 3000);
+    });
+    connect(m_view, &CanvasView::cutDone, this, [this] {
+        // The pieces are selected now. Reaching for the selection tool is
+        // what makes the next drag move them, instead of starting an area.
+        if (QAction *select = m_toolGroup->actions().value(0)) {
+            select->setChecked(true);
+            m_view->setTool(CanvasView::Tool::Select);
+        }
+        statusBar()->showMessage(m_view->cutCopies()
+                                     ? tr("Copied out and selected — drag to move it")
+                                     : tr("Taken out and selected — drag to move it"),
+                                 5000);
+    });
     connect(m_view, &CanvasView::fillRejected, this, [this] {
         statusBar()->showMessage(m_view->fillErases()
                                      ? tr("There is nothing to erase at this spot")
@@ -566,6 +581,43 @@ void MainWindow::createToolBar()
     createToolAction(toolBar, tr("Text"), Icons::text(symbolColor), QStringLiteral("T"),
                      tr("Place a caption - double-click edits it later"),
                      int(CanvasView::Tool::Text));
+
+    // Taking a rectangular piece out of the drawing. The area is dragged
+    // out first and only cut on Enter, so it can be put right beforehand;
+    // that is also why the hint names the key, which nothing else would.
+    createToolAction(toolBar, tr("Cut Out"), Icons::cutOut(symbolColor), QStringLiteral("C"),
+                     tr("Drag an area, put it right, then press Enter"),
+                     int(CanvasView::Tool::CutOut));
+    m_cutAction = m_toolGroup->actions().last();
+
+    auto *cutMenu = new QMenu(this);
+    auto *cutModes = new QActionGroup(this);
+    cutModes->setExclusive(true);
+
+    m_cutTakeAction = cutMenu->addAction(tr("Cut the Area Out"));
+    m_cutTakeAction->setIcon(Icons::cutOut(symbolColor));
+    m_cutCopyAction = cutMenu->addAction(tr("Copy the Area Out"));
+    m_cutCopyAction->setIcon(Icons::copyOut(symbolColor));
+    for (QAction *mode : { m_cutTakeAction, m_cutCopyAction }) {
+        mode->setCheckable(true);
+        cutModes->addAction(mode);
+    }
+    m_cutTakeAction->setChecked(!m_view->cutCopies());
+    m_cutCopyAction->setChecked(m_view->cutCopies());
+
+    connect(m_cutTakeAction, &QAction::triggered, this, [this] { setCutCopies(false); });
+    connect(m_cutCopyAction, &QAction::triggered, this, [this] { setCutCopies(true); });
+
+    auto *roomyCut = new RoomyStyle;
+    roomyCut->setParent(this);
+    cutMenu->setStyle(roomyCut);
+
+    if (auto *button = qobject_cast<QToolButton *>(toolBar->widgetForAction(m_cutAction))) {
+        button->setMenu(cutMenu);
+        button->setPopupMode(QToolButton::MenuButtonPopup);
+        button->setStyle(roomyCut);
+    }
+    updateCutAction();
 
     m_toolGroup->actions().first()->setChecked(true);
 
@@ -1303,6 +1355,38 @@ void MainWindow::updateFillAction()
             .arg(erases ? tr("Erase Area") : tr("Fill"),
                  erases ? tr("Erase an enclosed area - works across objects")
                         : tr("Fill an enclosed area - works across objects")));
+}
+
+void MainWindow::setCutCopies(bool copies)
+{
+    m_view->setCutCopies(copies);
+
+    // Picking a mode reaches for the tool, the way the shape and the bucket
+    // menus do.
+    m_view->setTool(CanvasView::Tool::CutOut);
+    if (m_cutAction)
+        m_cutAction->setChecked(true);
+    updateCutAction();
+}
+
+// The button shows which of the two it would do: take the piece out, or
+// leave the drawing alone and hand out a copy.
+void MainWindow::updateCutAction()
+{
+    if (!m_cutAction)
+        return;
+
+    const QColor symbolColor = palette().color(QPalette::ButtonText);
+    const bool copies = m_view->cutCopies();
+
+    m_cutAction->setIcon(copies ? Icons::copyOut(symbolColor) : Icons::cutOut(symbolColor));
+    m_cutAction->setToolTip(
+        QStringLiteral("%1 (C)\n%2")
+            .arg(copies ? tr("Copy Out") : tr("Cut Out"),
+                 copies ? tr("Drag an area, put it right, then press Enter - the piece is "
+                             "copied out and the drawing stays as it is")
+                        : tr("Drag an area, put it right, then press Enter - the piece "
+                             "becomes an object of its own")));
 }
 
 void MainWindow::updateBackgroundControls()

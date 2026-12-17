@@ -24,7 +24,8 @@ public:
         Eraser,
         Fill,
         Shape,
-        Text
+        Text,
+        CutOut
     };
 
     explicit CanvasView(CanvasScene *scene, QWidget *parent = nullptr);
@@ -56,6 +57,11 @@ public:
     bool fillErases() const { return m_fillErases; }
     void setFillErases(bool erases) { m_fillErases = erases; }
 
+    // Whether the cut-out tool leaves the drawing as it was and hands out
+    // copies, instead of taking the piece out of it.
+    bool cutCopies() const { return m_cutCopies; }
+    void setCutCopies(bool copies) { m_cutCopies = copies; }
+
     double zoomFactor() const;
     void setZoomFactor(double factor);
     void zoomIn();
@@ -70,7 +76,16 @@ signals:
     // whichever of its two modes it is in.
     void fillRejected();
 
+    // The cut-out area held nothing, so there was nothing to take.
+    void cutRejected();
+
+    // A cut was made and its pieces are selected. The window reaches for the
+    // selection tool then: with the cut-out tool still in hand, the drag
+    // that would move the pieces would draw a new area instead.
+    void cutDone();
+
 protected:
+    void keyPressEvent(QKeyEvent *event) override;
     void mousePressEvent(QMouseEvent *event) override;
     void mouseMoveEvent(QMouseEvent *event) override;
     void mouseReleaseEvent(QMouseEvent *event) override;
@@ -95,6 +110,12 @@ private:
     bool m_fillErases = false;
     bool m_erasing = false;
     QPointF m_lastErasePos;
+
+    bool m_cutCopies = false;
+    bool m_settingCut = false;     // dragging the area out
+    bool m_movingCut = false;      // dragging the whole area about
+    QPointF m_cutOrigin;
+    QPointF m_lastCutPos;
 
     bool m_panning = false;
     QPoint m_lastPanPos;

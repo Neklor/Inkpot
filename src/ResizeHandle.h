@@ -6,8 +6,9 @@ class CanvasScene;
 
 // A handle for changing a size.
 //
-// The same class serves two purposes: the canvas itself (role Canvas, right
-// and bottom edge only) and scaling a selected object (role Object, all round).
+// The same class serves three purposes: the canvas itself (role Canvas, right
+// and bottom edge only), scaling a selected object (role Object, all round)
+// and setting the area the cut-out tool will take (role CutOut, all round).
 // Handles ignore the view transformation and keep their size at any zoom
 // level.
 class ResizeHandle : public QGraphicsItem
@@ -27,7 +28,8 @@ public:
     enum class Role {
         Canvas,
         Object,
-        Rotate
+        Rotate,
+        CutOut
     };
 
     ResizeHandle(Position position, Role role, CanvasScene *canvas);

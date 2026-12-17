@@ -47,6 +47,14 @@
         <source>Erase area</source>
         <translation>Borrar el área</translation>
     </message>
+    <message>
+        <source>Copy out area</source>
+        <translation>Copiar el área</translation>
+    </message>
+    <message>
+        <source>Cut out area</source>
+        <translation>Recortar el área</translation>
+    </message>
 </context>
 <context>
     <name>CanvasView</name>
@@ -679,6 +687,46 @@ Do you want to save your changes?</source>
         <source>Make the background transparent</source>
         <translation>Hacer transparente el fondo</translation>
     </message>
+    <message>
+        <source>There is nothing in that area to take</source>
+        <translation>No hay nada que tomar en esa área</translation>
+    </message>
+    <message>
+        <source>Copied out and selected — drag to move it</source>
+        <translation>Copiado y seleccionado — arrastra para moverlo</translation>
+    </message>
+    <message>
+        <source>Taken out and selected — drag to move it</source>
+        <translation>Recortado y seleccionado — arrastra para moverlo</translation>
+    </message>
+    <message>
+        <source>Cut Out</source>
+        <translation>Recortar</translation>
+    </message>
+    <message>
+        <source>Drag an area, put it right, then press Enter</source>
+        <translation>Traza un área, ajústala y pulsa Intro</translation>
+    </message>
+    <message>
+        <source>Cut the Area Out</source>
+        <translation>Recortar el área</translation>
+    </message>
+    <message>
+        <source>Copy the Area Out</source>
+        <translation>Copiar el área</translation>
+    </message>
+    <message>
+        <source>Copy Out</source>
+        <translation>Copiar</translation>
+    </message>
+    <message>
+        <source>Drag an area, put it right, then press Enter - the piece is copied out and the drawing stays as it is</source>
+        <translation>Traza un área, ajústala y pulsa Intro - la pieza se copia y el dibujo queda como está</translation>
+    </message>
+    <message>
+        <source>Drag an area, put it right, then press Enter - the piece becomes an object of its own</source>
+        <translation>Traza un área, ajústala y pulsa Intro - la pieza pasa a ser un objeto propio</translation>
+    </message>
 </context>
 <context>
     <name>NewCanvasDialog</name>
@@ -755,6 +803,10 @@ Do you want to save your changes?</source>
     <message>
         <source>Add caption</source>
         <translation>Añadir texto</translation>
+    </message>
+    <message>
+        <source>Drag to change the area, hold Shift to keep it square</source>
+        <translation>Arrastra para cambiar el área, con Mayús se mantiene cuadrada</translation>
     </message>
 </context>
 <context>

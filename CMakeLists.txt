@@ -74,6 +74,8 @@ set(INKPOT_SOURCES
     src/ExactLineDialog.h
     src/Commands.cpp
     src/Commands.h
+    src/CutOutRect.cpp
+    src/CutOutRect.h
     src/FillItem.cpp
     src/FillItem.h
     src/FloodFill.cpp

@@ -47,9 +47,17 @@ ResizeHandle::ResizeHandle(Position position, Role role, CanvasScene *canvas)
         break;
     }
 
-    setToolTip(m_role == Role::Canvas
-                   ? QObject::tr("Drag to resize the canvas")
-                   : QObject::tr("Drag to scale the object"));
+    switch (m_role) {
+    case Role::Canvas:
+        setToolTip(QObject::tr("Drag to resize the canvas"));
+        break;
+    case Role::CutOut:
+        setToolTip(QObject::tr("Drag to change the area, hold Shift to keep it square"));
+        break;
+    default:
+        setToolTip(QObject::tr("Drag to scale the object"));
+        break;
+    }
 }
 
 QPointF ResizeHandle::anchorPoint(Position position, const QRectF &rect)
@@ -107,6 +115,12 @@ void ResizeHandle::paint(QPainter *painter, const QStyleOptionGraphicsItem *, QW
         painter->setPen(QPen(QColor(0x1c, 0x1d, 0x21), 1.0));
         painter->setBrush(QColor(0xf2, 0xf3, 0xf5));
         painter->drawRect(square);
+    } else if (m_role == Role::CutOut) {
+        // A third colour: an object may well be selected while the area is
+        // being set, and two sets of blue squares would be read as one.
+        painter->setPen(QPen(QColor(0x6b, 0x3d, 0x10), 1.0));
+        painter->setBrush(QColor(0xff, 0xa8, 0x3d));
+        painter->drawRect(square);
     } else {
         // Object handles are set apart from the canvas handles by colour.
         painter->setPen(QPen(QColor(0x10, 0x3a, 0x6b), 1.0));
@@ -121,6 +135,7 @@ void ResizeHandle::mousePressEvent(QGraphicsSceneMouseEvent *event)
     case Role::Canvas: m_canvas->beginCanvasResize();                break;
     case Role::Object: m_canvas->beginObjectScale();                 break;
     case Role::Rotate: m_canvas->beginObjectRotate(event->scenePos()); break;
+    case Role::CutOut: break;   // nothing to remember: the area is not yet a change
     }
     event->accept();
 }
@@ -137,6 +152,9 @@ void ResizeHandle::mouseMoveEvent(QGraphicsSceneMouseEvent *event)
     case Role::Rotate:
         m_canvas->rotateObjectFromHandle(event->scenePos(), event->modifiers());
         break;
+    case Role::CutOut:
+        m_canvas->resizeCutFromHandle(m_position, event->scenePos(), event->modifiers());
+        break;
     }
     event->accept();
 }
@@ -147,6 +165,7 @@ void ResizeHandle::mouseReleaseEvent(QGraphicsSceneMouseEvent *event)
     case Role::Canvas: m_canvas->endCanvasResize(); break;
     case Role::Object: m_canvas->endObjectScale();  break;
     case Role::Rotate: m_canvas->endObjectRotate(); break;
+    case Role::CutOut: break;
     }
     event->accept();
 }

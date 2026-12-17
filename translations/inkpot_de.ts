@@ -47,6 +47,14 @@
         <source>Erase area</source>
         <translation>Fläche radieren</translation>
     </message>
+    <message>
+        <source>Copy out area</source>
+        <translation>Fläche herauskopieren</translation>
+    </message>
+    <message>
+        <source>Cut out area</source>
+        <translation>Fläche ausschneiden</translation>
+    </message>
 </context>
 <context>
     <name>CanvasView</name>
@@ -679,6 +687,46 @@ Möchtest Du die Änderungen speichern?</translation>
         <source>Make the background transparent</source>
         <translation>Den Hintergrund transparent machen</translation>
     </message>
+    <message>
+        <source>There is nothing in that area to take</source>
+        <translation>In dieser Fläche ist nichts zu holen</translation>
+    </message>
+    <message>
+        <source>Copied out and selected — drag to move it</source>
+        <translation>Herauskopiert und ausgewählt — zum Verschieben ziehen</translation>
+    </message>
+    <message>
+        <source>Taken out and selected — drag to move it</source>
+        <translation>Herausgenommen und ausgewählt — zum Verschieben ziehen</translation>
+    </message>
+    <message>
+        <source>Cut Out</source>
+        <translation>Ausschneiden</translation>
+    </message>
+    <message>
+        <source>Drag an area, put it right, then press Enter</source>
+        <translation>Eine Fläche aufziehen, zurechtrücken, dann Eingabetaste</translation>
+    </message>
+    <message>
+        <source>Cut the Area Out</source>
+        <translation>Die Fläche ausschneiden</translation>
+    </message>
+    <message>
+        <source>Copy the Area Out</source>
+        <translation>Die Fläche herauskopieren</translation>
+    </message>
+    <message>
+        <source>Copy Out</source>
+        <translation>Herauskopieren</translation>
+    </message>
+    <message>
+        <source>Drag an area, put it right, then press Enter - the piece is copied out and the drawing stays as it is</source>
+        <translation>Eine Fläche aufziehen, zurechtrücken, dann Eingabetaste - das Stück wird herauskopiert und die Zeichnung bleibt, wie sie ist</translation>
+    </message>
+    <message>
+        <source>Drag an area, put it right, then press Enter - the piece becomes an object of its own</source>
+        <translation>Eine Fläche aufziehen, zurechtrücken, dann Eingabetaste - das Stück wird ein eigenes Objekt</translation>
+    </message>
 </context>
 <context>
     <name>NewCanvasDialog</name>
@@ -755,6 +803,10 @@ Möchtest Du die Änderungen speichern?</translation>
     <message>
         <source>Add caption</source>
         <translation>Beschriftung hinzufügen</translation>
+    </message>
+    <message>
+        <source>Drag to change the area, hold Shift to keep it square</source>
+        <translation>Ziehen ändert die Fläche, mit Umschalt bleibt sie quadratisch</translation>
     </message>
 </context>
 <context>

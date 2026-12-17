@@ -77,6 +77,8 @@ private:
     void chooseToolColor();
     void setFillErases(bool erases);
     void updateFillAction();
+    void setCutCopies(bool copies);
+    void updateCutAction();
     void updateBackgroundControls();
     void drawExactLine();
     void applyOpacity(int percent);
@@ -108,6 +110,9 @@ private:
     QToolButton *m_backgroundButton = nullptr;
     QAction *m_fillColorAction = nullptr;
     QAction *m_fillEraseAction = nullptr;
+    QAction *m_cutAction = nullptr;
+    QAction *m_cutTakeAction = nullptr;
+    QAction *m_cutCopyAction = nullptr;
 
     // Where the last exact line ended, so the next one can carry on from
     // there. That is what makes a run of walls or a frame bearable.

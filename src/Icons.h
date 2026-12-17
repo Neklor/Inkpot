@@ -36,6 +36,14 @@ QIcon bucket(const QColor &accent, const QColor &outline);
 // The same bucket in its erasing mode: what it pours is the chequer that
 // stands for nothing being there, so the picture says what the tool does.
 QIcon eraseBucket(const QColor &outline);
+
+// Taking a rectangular piece out of the drawing: the two overlapping angles
+// that mark a crop on paper, around the area they would take.
+QIcon cutOut(const QColor &color);
+
+// The same, with the piece shown twice: copying it out leaves the drawing
+// as it was.
+QIcon copyOut(const QColor &color);
 QIcon plus(const QColor &color);      // New
 QIcon folder(const QColor &color);    // Open
 QIcon picture(const QColor &color);   // an image object in the list

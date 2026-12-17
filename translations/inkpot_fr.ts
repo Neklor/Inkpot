@@ -47,6 +47,14 @@
         <source>Erase area</source>
         <translation>Effacer la zone</translation>
     </message>
+    <message>
+        <source>Copy out area</source>
+        <translation>Copier la zone</translation>
+    </message>
+    <message>
+        <source>Cut out area</source>
+        <translation>Découper la zone</translation>
+    </message>
 </context>
 <context>
     <name>CanvasView</name>
@@ -679,6 +687,46 @@ Voulez-vous enregistrer les modifications ?</translation>
         <source>Make the background transparent</source>
         <translation>Rendre le fond transparent</translation>
     </message>
+    <message>
+        <source>There is nothing in that area to take</source>
+        <translation>Il n&apos;y a rien à prendre dans cette zone</translation>
+    </message>
+    <message>
+        <source>Copied out and selected — drag to move it</source>
+        <translation>Copié et sélectionné — faites glisser pour le déplacer</translation>
+    </message>
+    <message>
+        <source>Taken out and selected — drag to move it</source>
+        <translation>Découpé et sélectionné — faites glisser pour le déplacer</translation>
+    </message>
+    <message>
+        <source>Cut Out</source>
+        <translation>Découper</translation>
+    </message>
+    <message>
+        <source>Drag an area, put it right, then press Enter</source>
+        <translation>Tracez une zone, ajustez-la, puis appuyez sur Entrée</translation>
+    </message>
+    <message>
+        <source>Cut the Area Out</source>
+        <translation>Découper la zone</translation>
+    </message>
+    <message>
+        <source>Copy the Area Out</source>
+        <translation>Copier la zone</translation>
+    </message>
+    <message>
+        <source>Copy Out</source>
+        <translation>Copier</translation>
+    </message>
+    <message>
+        <source>Drag an area, put it right, then press Enter - the piece is copied out and the drawing stays as it is</source>
+        <translation>Tracez une zone, ajustez-la, puis appuyez sur Entrée - le morceau est copié et le dessin reste tel quel</translation>
+    </message>
+    <message>
+        <source>Drag an area, put it right, then press Enter - the piece becomes an object of its own</source>
+        <translation>Tracez une zone, ajustez-la, puis appuyez sur Entrée - le morceau devient un objet à part entière</translation>
+    </message>
 </context>
 <context>
     <name>NewCanvasDialog</name>
@@ -755,6 +803,10 @@ Voulez-vous enregistrer les modifications ?</translation>
     <message>
         <source>Add caption</source>
         <translation>Ajouter un texte</translation>
+    </message>
+    <message>
+        <source>Drag to change the area, hold Shift to keep it square</source>
+        <translation>Faites glisser pour changer la zone, Maj pour la garder carrée</translation>
     </message>
 </context>
 <context>

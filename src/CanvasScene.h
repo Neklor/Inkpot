@@ -21,6 +21,7 @@
 // and downwards. It is resized with the three handles on its right and bottom
 // edge, or through the fields in the status bar.
 class TextItem;
+class CutOutRect;
 
 class CanvasScene : public QGraphicsScene
 {
@@ -98,6 +99,12 @@ public:
     void selectAllObjects();
     QGraphicsItem *singleSelectedObject() const;
 
+    // The next free number for pieces named like "Cut_3". It is read off
+    // the names that are there rather than counted along, so it survives
+    // saving, opening, undoing and deleting without handing out a name that
+    // is already taken.
+    int nextPieceNumber(const QString &prefix) const;
+
     // Giving one object a name of its own. An empty name takes it away again
     // and the list falls back to saying what the object is.
     void renameObject(QGraphicsItem *item, const QString &name);
@@ -128,6 +135,28 @@ public:
     // an invisible object on top and cover nothing. Returns false when there
     // is nothing to erase at that spot.
     bool eraseAreaAt(const QPointF &scenePos, int tolerance = 24);
+
+    // The area the cut-out tool is about to take. Setting it changes
+    // nothing in the drawing: it is a working aid, like the handles, and it
+    // appears neither in the object list nor in a rendered picture.
+    bool hasCutRect() const;
+    QRectF cutRect() const;
+    void setCutRect(const QRectF &sceneArea);
+    void moveCutRect(const QPointF &by);
+    void clearCutRect();
+    void resizeCutFromHandle(ResizeHandle::Position position, const QPointF &scenePos,
+                             Qt::KeyboardModifiers modifiers = Qt::NoModifier);
+
+    // Making the cut. Every object the area touches gives up the piece that
+    // lies inside it, and that piece becomes an object in its own right -
+    // still a stroke, a shape or a caption, not a picture of one. An object
+    // that lies wholly inside is the piece and simply joins the cut. With
+    // copyOnly the drawing is left as it was and only the copies appear.
+    //
+    // One cut is one step in the history, and the pieces end up selected so
+    // the next drag moves them together. Returns false when the area holds
+    // nothing at all.
+    bool cutOut(bool copyOnly);
 
     // Erasing inside the objects. One drag of the eraser becomes one entry in
     // the history, however many objects it reached. endErase() reports
@@ -170,6 +199,7 @@ private:
     void createHandles();
     void updateCanvasHandles();
     void updateObjectHandles();
+    void updateCutHandles();
     void setHandlesVisible(bool visible);
     void updateSceneRect();
     void prepareObject(QGraphicsItem *item);
@@ -192,6 +222,8 @@ private:
 
     QList<ResizeHandle *> m_canvasHandles;
     QList<ResizeHandle *> m_objectHandles;
+    QList<ResizeHandle *> m_cutHandles;
+    CutOutRect *m_cutOverlay = nullptr;
 
     // Angle of the pointer around a centre, in degrees.
     static qreal angleTo(const QPointF &centre, const QPointF &point);

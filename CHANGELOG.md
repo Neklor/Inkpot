@@ -7,6 +7,32 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- A cut-out tool, on C and the button beside the text tool. Drag a rectangle
+  over the drawing, put it right with the eight handles around it - Shift
+  keeps it square, and dragging inside moves the whole area - then press
+  Enter. Escape drops the area again, and so does reaching for another tool.
+
+  What lies inside the rectangle becomes an object of its own and leaves
+  everything beneath it. The piece is not a picture of what was there: a star
+  that is cut out is still a star, and can be recoloured, turned and scaled
+  like any other object. One cut is one step in the history, and the pieces
+  end up selected, so the next drag moves them.
+
+  The cut comes off as one block: everything in it goes to the top of the
+  stack in the order it had, so it stands together in the object list. Each
+  piece is marked Cut_1, Cut_2 and so on, a copied one Copy_1, so the cut
+  can be found again once the selection has moved on; a piece that carries
+  a name of its own keeps it and takes the mark behind it, as Star (Cut_3).
+  The numbers carry on where a saved drawing left off, and cutting a piece
+  a second time replaces its mark instead of adding another.
+
+  The menu beside the button offers the other way round: copying the area out
+  leaves the drawing as it was.
+
+
+
 ## [1.4.0] - 2026-12-01
 
 ### Added

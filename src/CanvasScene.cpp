@@ -8,8 +8,10 @@
 #include <QImage>
 #include <QJsonArray>
 #include <QPainter>
+#include <QRegularExpression>
 #include <QTimer>
 
+#include "CutOutRect.h"
 #include "FillItem.h"
 #include "Icons.h"
 #include "ShapeItem.h"
@@ -38,6 +40,49 @@ QGraphicsItem *createObjectForType(const QString &type)
     if (type == QLatin1String("shape"))
         return new ShapeItem;
     return nullptr;
+}
+
+// A name with the mark of an earlier cut taken off again, so the marks do
+// not pile up when a piece is cut a second time. A piece that never had a
+// name of its own comes back empty.
+QString withoutCutMark(const QString &name)
+{
+    static const QRegularExpression bare(QStringLiteral("^(?:Cut|Copy)_\\d+$"));
+    if (bare.match(name).hasMatch())
+        return QString();
+
+    static const QRegularExpression trailing(
+        QStringLiteral("\\s*\\((?:Cut|Copy)_\\d+\\)$"));
+    QString plain = name;
+    plain.remove(trailing);
+    return plain.trimmed();
+}
+
+// A deep copy of an object, down to its name, its placement and what has
+// already been erased from it. The project format describes an object
+// completely, so writing one out and reading it straight back is the copy -
+// no type needs to know how to clone itself.
+QGraphicsItem *cloneObject(QGraphicsItem *item)
+{
+    auto *object = dynamic_cast<InkObject *>(item);
+    if (!object)
+        return nullptr;
+
+    QJsonObject json;
+    object->write(json);
+
+    QGraphicsItem *copy = createObjectForType(object->typeName());
+    auto *made = dynamic_cast<InkObject *>(copy);
+    if (!made || !made->read(json)) {
+        delete copy;
+        return nullptr;
+    }
+
+    copy->setPos(item->pos());
+    made->setPlacement(object->rotationAngle(), object->scaleX(), object->scaleY());
+    made->setName(object->name());
+    made->setErasedMask(object->erasedMask());
+    return copy;
 }
 
 }   // namespace
@@ -102,6 +147,31 @@ void CanvasScene::createHandles()
     m_rotateHandle = new ResizeHandle(ResizeHandle::Top, ResizeHandle::Role::Rotate, this);
     m_rotateHandle->setVisible(false);
     addItem(m_rotateHandle);
+
+    // The area of the cut-out tool, with a handle on every side and corner
+    // so it can still be put right before the cut is made.
+    m_cutOverlay = new CutOutRect;
+    addItem(m_cutOverlay);
+    for (ResizeHandle::Position position : objectPositions) {
+        auto *handle = new ResizeHandle(position, ResizeHandle::Role::CutOut, this);
+        handle->setVisible(false);
+        addItem(handle);
+        m_cutHandles.append(handle);
+    }
+}
+
+void CanvasScene::updateCutHandles()
+{
+    const QRectF area = cutRect();
+    const bool show = !area.isEmpty();
+
+    m_updatingHandles = true;
+    for (ResizeHandle *handle : m_cutHandles) {
+        handle->setVisible(show);
+        if (show)
+            handle->setPos(ResizeHandle::anchorPoint(handle->handlePosition(), area));
+    }
+    m_updatingHandles = false;
 }
 
 void CanvasScene::updateCanvasHandles()
@@ -157,6 +227,15 @@ void CanvasScene::setHandlesVisible(bool visible)
     for (ResizeHandle *handle : m_objectHandles)
         handle->setVisible(withObject);
     m_rotateHandle->setVisible(withObject);
+
+    // The pending area is a working aid like the handles, and has no more
+    // business in an exported picture than they do.
+    const bool withCut = visible && !cutRect().isEmpty();
+    if (m_cutOverlay)
+        m_cutOverlay->setVisible(withCut);
+    for (ResizeHandle *handle : m_cutHandles)
+        handle->setVisible(withCut);
+
     m_updatingHandles = false;
 }
 
@@ -725,6 +804,26 @@ TextItem *CanvasScene::singleSelectedText() const
     return dynamic_cast<TextItem *>(singleSelectedObject());
 }
 
+int CanvasScene::nextPieceNumber(const QString &prefix) const
+{
+    // The mark may stand on its own - "Cut_3" - or hang off a name that was
+    // typed in - "Star (Cut_3)" - so it is looked for anywhere in the name.
+    const QRegularExpression pattern(
+        QStringLiteral("%1_(\\d+)").arg(QRegularExpression::escape(prefix)));
+
+    int highest = 0;
+    const QList<QGraphicsItem *> all = objects();
+    for (QGraphicsItem *item : all) {
+        auto *object = dynamic_cast<InkObject *>(item);
+        if (!object)
+            continue;
+        QRegularExpressionMatchIterator found = pattern.globalMatch(object->name());
+        while (found.hasNext())
+            highest = qMax(highest, found.next().captured(1).toInt());
+    }
+    return highest + 1;
+}
+
 void CanvasScene::renameObject(QGraphicsItem *item, const QString &name)
 {
     auto *object = dynamic_cast<InkObject *>(item);
@@ -913,6 +1012,251 @@ bool CanvasScene::eraseAreaAt(const QPointF &scenePos, int tolerance)
     beginErase();
     eraseWithPath(region);
     return endErase(tr("Erase area"));
+}
+
+// ------------------------------------------------------------- Cutting out
+
+bool CanvasScene::hasCutRect() const
+{
+    return !cutRect().isEmpty();
+}
+
+QRectF CanvasScene::cutRect() const
+{
+    return m_cutOverlay ? m_cutOverlay->area() : QRectF();
+}
+
+void CanvasScene::setCutRect(const QRectF &sceneArea)
+{
+    if (!m_cutOverlay)
+        return;
+
+    const QRectF area = sceneArea.normalized();
+    m_cutOverlay->setArea(area);
+    m_cutOverlay->setVisible(!area.isEmpty());
+    updateCutHandles();
+}
+
+void CanvasScene::moveCutRect(const QPointF &by)
+{
+    if (hasCutRect())
+        setCutRect(cutRect().translated(by));
+}
+
+void CanvasScene::clearCutRect()
+{
+    setCutRect(QRectF());
+}
+
+void CanvasScene::resizeCutFromHandle(ResizeHandle::Position position, const QPointF &scenePos,
+                                      Qt::KeyboardModifiers modifiers)
+{
+    if (!hasCutRect())
+        return;
+
+    const QRectF was = cutRect();
+    QRectF area = was;
+
+    switch (position) {
+    case ResizeHandle::TopLeft:     area.setTopLeft(scenePos);      break;
+    case ResizeHandle::Top:         area.setTop(scenePos.y());      break;
+    case ResizeHandle::TopRight:    area.setTopRight(scenePos);     break;
+    case ResizeHandle::Right:       area.setRight(scenePos.x());    break;
+    case ResizeHandle::BottomRight: area.setBottomRight(scenePos);  break;
+    case ResizeHandle::Bottom:      area.setBottom(scenePos.y());   break;
+    case ResizeHandle::BottomLeft:  area.setBottomLeft(scenePos);   break;
+    case ResizeHandle::Left:        area.setLeft(scenePos.x());     break;
+    }
+
+    // Shift keeps the area square, measured from the corner that stays put.
+    // On a side handle there is no such corner and nothing to keep square,
+    // so it does what it does without Shift.
+    const bool corner = position == ResizeHandle::TopLeft
+                     || position == ResizeHandle::TopRight
+                     || position == ResizeHandle::BottomLeft
+                     || position == ResizeHandle::BottomRight;
+    if (corner && (modifiers & Qt::ShiftModifier)) {
+        const QPointF anchor =
+            ResizeHandle::anchorPoint(ResizeHandle::opposite(position), was);
+        const qreal side = qMax(qAbs(scenePos.x() - anchor.x()),
+                                qAbs(scenePos.y() - anchor.y()));
+        area = QRectF(anchor,
+                      anchor + QPointF(scenePos.x() >= anchor.x() ? side : -side,
+                                       scenePos.y() >= anchor.y() ? side : -side));
+    }
+
+    setCutRect(area);
+}
+
+bool CanvasScene::cutOut(bool copyOnly)
+{
+    const QRectF area = cutRect();
+    if (area.isEmpty())
+        return false;
+
+    QPainterPath areaPath;
+    areaPath.addRect(area);
+
+    // Lowest first, so the pieces end up stacked the way the originals were.
+    // The bounding rectangle is only the first sieve here; what counts is
+    // tested below.
+    QList<QGraphicsItem *> touched;
+    const QList<QGraphicsItem *> all = objects();
+    for (QGraphicsItem *item : all) {
+        if (item->sceneBoundingRect().intersects(area))
+            touched.append(item);
+    }
+    std::sort(touched.begin(), touched.end(), [](QGraphicsItem *a, QGraphicsItem *b) {
+        return a->zValue() < b->zValue();
+    });
+
+    QList<QGraphicsItem *> added;     // the pieces that are new objects
+    QList<QGraphicsItem *> cut;       // everything the cut ends up holding
+    QList<QGraphicsItem *> masked;    // originals giving the area up
+    QList<QPainterPath> before;
+    QList<QPainterPath> after;
+
+    for (QGraphicsItem *item : touched) {
+        auto *object = dynamic_cast<InkObject *>(item);
+        if (!object)
+            continue;
+
+        // What the object still shows, rather than how large it once was.
+        // An object that has already given a piece up keeps its old outer
+        // size, so going by the bounding rectangle would take a copy of
+        // something that no longer reaches into the area at all and leave
+        // an empty row behind in the object list. Every kind of object
+        // leaves the erased parts out of its shape, which is what makes
+        // this the honest test.
+        const QPainterPath visible = item->mapToScene(item->shape());
+        if (!visible.intersects(areaPath))
+            continue;
+
+        // An object that lies wholly inside needs no copy when it is being
+        // cut: it is the piece. Copying it and erasing the original would
+        // leave an invisible row behind in the object list.
+        const bool whole = areaPath.contains(visible);
+        if (whole && !copyOnly) {
+            cut.append(item);
+            continue;
+        }
+
+        QGraphicsItem *piece = cloneObject(item);
+        auto *pieceObject = dynamic_cast<InkObject *>(piece);
+        if (!pieceObject) {
+            delete piece;
+            continue;
+        }
+
+        if (!whole) {
+            // The piece keeps only what lies inside the area. Everything
+            // around it is masked away, the same way the eraser does it, so
+            // the shape itself survives whole underneath and the piece is
+            // still a star rather than a picture of one.
+            QPainterPath outside;
+            outside.addRect(
+                item->sceneBoundingRect().adjusted(-2.0, -2.0, 2.0, 2.0).united(area));
+            pieceObject->eraseScenePath(outside.subtracted(areaPath));
+        }
+
+        added.append(piece);
+        cut.append(piece);
+
+        if (!copyOnly) {
+            masked.append(item);
+            before.append(object->erasedMask());
+            object->eraseScenePath(areaPath);
+            after.append(object->erasedMask());
+        }
+    }
+
+    if (cut.isEmpty())
+        return false;
+
+    // The pieces go into the scene before the stack is sorted out, because
+    // adding one puts it on top and would undo the order worked out below.
+    for (QGraphicsItem *piece : added) {
+        addObject(piece);
+        m_uncommitted.remove(piece);   // they are committed as one
+    }
+
+    // The cut comes off the drawing as one thing: everything in it goes to
+    // the top, keeping the order it had among itself, so it stands together
+    // in the object list and the next drag moves it as a whole.
+    //
+    // Every piece is also marked, so the cut can be picked out again once
+    // the selection has moved on. One that has no name of its own simply
+    // becomes Cut_3; one that has keeps it and carries the mark behind it,
+    // as Star (Cut_3) - the name says what the thing is, the mark which cut
+    // it belongs to, and neither has to give way to the other. The marks
+    // are not translated: they are written into the project file like any
+    // name typed by hand, and should read the same wherever it is opened.
+    const QString prefix = copyOnly ? QStringLiteral("Copy") : QStringLiteral("Cut");
+    int number = nextPieceNumber(prefix);
+
+    QList<QGraphicsItem *> restacked;
+    QList<qreal> zBefore;
+    QList<qreal> zAfter;
+    QList<QGraphicsItem *> renamed;
+    QList<QString> nameBefore;
+    QList<QString> nameAfter;
+
+    qreal top = m_topZ;
+    for (QGraphicsItem *piece : cut) {
+        auto *object = dynamic_cast<InkObject *>(piece);
+        if (!object)
+            continue;
+        const bool isNew = added.contains(piece);
+
+        top += 1.0;
+        if (!isNew && !qFuzzyCompare(piece->zValue(), top)) {
+            restacked.append(piece);
+            zBefore.append(piece->zValue());
+            zAfter.append(top);
+        }
+        piece->setZValue(top);
+
+        const QString mark = QStringLiteral("%1_%2").arg(prefix).arg(number++);
+        const QString own = withoutCutMark(object->name());
+        const QString wanted =
+            own.isEmpty() ? mark : QStringLiteral("%1 (%2)").arg(own, mark);
+
+        if (isNew) {
+            object->setName(wanted);
+        } else if (object->name() != wanted) {
+            renamed.append(piece);
+            nameBefore.append(object->name());
+            nameAfter.append(wanted);
+            object->setName(wanted);
+        }
+    }
+    m_topZ = top;
+
+    const QString text = copyOnly ? tr("Copy out area") : tr("Cut out area");
+    if (!added.isEmpty() || !masked.isEmpty() || !restacked.isEmpty() || !renamed.isEmpty()) {
+        m_undoStack->beginMacro(text);
+
+        if (!masked.isEmpty())
+            m_undoStack->push(new EraseCommand(this, masked, before, after, text));
+        if (!added.isEmpty())
+            m_undoStack->push(new AddObjectsCommand(this, added, text));
+        if (!restacked.isEmpty())
+            m_undoStack->push(new StackCommand(this, text, restacked, zBefore, zAfter));
+        for (int i = 0; i < renamed.size(); ++i) {
+            m_undoStack->push(
+                new RenameCommand(this, renamed.at(i), nameBefore.at(i), nameAfter.at(i)));
+        }
+
+        m_undoStack->endMacro();
+    }
+
+    clearCutRect();
+
+    clearSelection();
+    for (QGraphicsItem *piece : cut)
+        piece->setSelected(true);
+
+    return true;
 }
 
 void CanvasScene::beginErase()

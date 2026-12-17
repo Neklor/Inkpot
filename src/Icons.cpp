@@ -316,6 +316,66 @@ QIcon eraseBucket(const QColor &outline)
     return QIcon(pixmap);
 }
 
+namespace {
+
+// The two angles that mark a crop on paper, drawn around rect. They overlap
+// the way they do on a printer's sheet: each one is a corner that reaches
+// past the other, which is what makes the pair read as a frame rather than
+// as a plain rectangle.
+void paintCropMarks(QPainter &painter, const QRectF &rect, const QColor &color,
+                    qreal width, qreal over)
+{
+    QPen pen(color, width);
+    pen.setCapStyle(Qt::SquareCap);
+    pen.setJoinStyle(Qt::MiterJoin);
+    painter.setPen(pen);
+    painter.setBrush(Qt::NoBrush);
+
+    QPainterPath upper;               // from above left, down and to the right
+    upper.moveTo(rect.left(), rect.top() - over);
+    upper.lineTo(rect.left(), rect.bottom());
+    upper.lineTo(rect.right() + over, rect.bottom());
+    painter.drawPath(upper);
+
+    QPainterPath lower;               // from the left, right and downwards
+    lower.moveTo(rect.left() - over, rect.top());
+    lower.lineTo(rect.right(), rect.top());
+    lower.lineTo(rect.right(), rect.bottom() + over);
+    painter.drawPath(lower);
+}
+
+}   // namespace
+
+QIcon cutOut(const QColor &color)
+{
+    QPixmap pixmap = createPixmap();
+    QPainter painter(&pixmap);
+    painter.setRenderHint(QPainter::Antialiasing, true);
+    paintCropMarks(painter, QRectF(19.0, 19.0, 26.0, 26.0), color, 6.5, 13.0);
+    painter.end();
+    return QIcon(pixmap);
+}
+
+QIcon copyOut(const QColor &color)
+{
+    QPixmap pixmap = createPixmap();
+    QPainter painter(&pixmap);
+    painter.setRenderHint(QPainter::Antialiasing, true);
+
+    // The piece that stays, held back, and the one taken out over it.
+    QColor faded = color;
+    faded.setAlpha(150);
+    QPen thin(faded, 5.0);
+    thin.setJoinStyle(Qt::MiterJoin);
+    painter.setPen(thin);
+    painter.setBrush(Qt::NoBrush);
+    painter.drawRect(QRectF(13.0, 27.0, 23.0, 23.0));
+
+    paintCropMarks(painter, QRectF(27.0, 17.0, 23.0, 23.0), color, 6.5, 10.0);
+    painter.end();
+    return QIcon(pixmap);
+}
+
 QIcon plus(const QColor &color)
 {
     QPixmap pixmap = createPixmap();

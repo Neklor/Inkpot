@@ -44,6 +44,16 @@ and Debian as a `.deb` package. To install it, simply open the downloaded file.
   the little menu beside the button, it takes the area it finds out of
   everything beneath it instead of covering it with a colour - the fill that
   looks erased. The objects keep their shape, as they do under the eraser.
+* The cut-out tool takes a rectangular piece out of the drawing. Drag the
+  area, put it right with the handles around it, then press Enter. The piece
+  becomes an object of its own and leaves everything beneath it - and it
+  stays what it was: a star that is cut out is still a star, not a picture of
+  one, so it can be recoloured and scaled like any other object. The cut
+  comes off as one block: it moves to the top of the object list and each
+  piece is marked Cut_1, Cut_2 and so on, so it can be found again after the
+  selection has moved on. A piece with a name of its own keeps it and reads
+  Star (Cut_3). The menu beside the button copies the area out instead,
+  leaving the drawing as it was.
 * Captions can be edited again with a double click, even once they have been
   erased into.
 
@@ -189,10 +199,12 @@ gathered from the menus themselves and therefore stays current.
 | Selection | `S` |
 | Brush | `B` |
 | Line | `L` |
+| Exact line | `Shift+L` |
 | Eraser | `E` |
 | Bucket fill | `F` |
 | Shapes | `R` |
 | Text | `T` |
+| Cut out | `C`, then `Enter` to cut, `Esc` to drop |
 | Edit a caption later | double click with the selection tool |
 | Recolour objects | select them, then the colour button |
 | Undo / redo | `Ctrl+Z` / `Ctrl+Shift+Z` |
@@ -373,6 +385,17 @@ heruntergeladene Datei öffnen.
   über das kleine Menü neben dem Knopf, nimmt er die gefundene Fläche aus
   allem darunter heraus, statt sie einzufärben - die Füllung, die aussieht wie
   radiert. Die Objekte behalten ihre Form, wie unter dem Radiergummi auch.
+* Das Ausschneidewerkzeug nimmt ein rechteckiges Stück aus der Zeichnung.
+  Fläche aufziehen, mit den Anfassern zurechtrücken, dann Eingabetaste. Das
+  Stück wird ein eigenes Objekt und verschwindet aus allem darunter - und es
+  bleibt, was es war: ein ausgeschnittener Stern ist weiter ein Stern, kein
+  Bild davon, und lässt sich umfärben und skalieren wie jedes andere Objekt.
+  Der Schnitt löst sich als ein Block: Er wandert in der Objektliste nach
+  oben, und jedes Stück ist dort mit Cut_1, Cut_2 und so fort gekennzeichnet
+  — damit ist er wiederzufinden, wenn die Auswahl weitergewandert ist. Ein
+  Stück mit eigenem Namen behält ihn und trägt die Kennzeichnung dahinter,
+  etwa Stern (Cut_3). Über das Menü am Knopf wird stattdessen herauskopiert,
+  die Zeichnung bleibt dann unberührt.
 * Beschriftungen lassen sich per Doppelklick wieder bearbeiten, auch wenn sie
   bereits radiert worden sind.
 
@@ -522,10 +545,12 @@ aus den Menüs selbst zusammengestellt und bleibt somit aktuell.
 | Auswahl | `S` |
 | Pinsel | `B` |
 | Linie | `L` |
+| Exakte Linie | `Umschalt+L` |
 | Radiergummi | `E` |
 | Farbeimer | `F` |
 | Formen | `R` |
 | Text | `T` |
+| Ausschneiden | `C`, dann `Eingabe` zum Schneiden, `Esc` zum Verwerfen |
 | Beschriftung später ändern | Doppelklick mit dem Auswahlwerkzeug |
 | Objekte umfärben | auswählen, dann der Farbknopf |
 | Rückgängig / Wiederholen | `Strg+Z` / `Strg+Umschalt+Z` |

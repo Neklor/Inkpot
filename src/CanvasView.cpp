@@ -1,6 +1,7 @@
 #include "CanvasView.h"
 
 #include <QFont>
+#include <QKeyEvent>
 #include <QMouseEvent>
 #include <QPainter>
 #include <QPainterPath>
@@ -9,6 +10,7 @@
 #include <QWheelEvent>
 
 #include "CanvasScene.h"
+#include "ResizeHandle.h"
 #include "ShapeItem.h"
 #include "StrokeItem.h"
 #include "TextItem.h"
@@ -46,6 +48,12 @@ void CanvasView::setTool(Tool tool)
 {
     if (m_tool == tool)
         return;
+
+    // A pending area belongs to the cut-out tool and leaves with it, so a
+    // half-set cut never lingers behind another tool.
+    if (m_tool == Tool::CutOut)
+        m_canvas->clearCutRect();
+
     m_tool = tool;
     // Only the selection tool draws a rubber band.
     setDragMode(m_tool == Tool::Select ? QGraphicsView::RubberBandDrag : QGraphicsView::NoDrag);
@@ -167,6 +175,30 @@ void CanvasView::placeTextAt(const QPointF &scenePos)
     item->beginEditing();
 }
 
+void CanvasView::keyPressEvent(QKeyEvent *event)
+{
+    // The cut is made on Enter rather than on releasing the mouse, so the
+    // area can be looked at and put right first - which is the point of
+    // having handles on it at all. Escape drops it again.
+    if (m_tool == Tool::CutOut && m_canvas->hasCutRect()) {
+        if (event->key() == Qt::Key_Return || event->key() == Qt::Key_Enter) {
+            if (m_canvas->cutOut(m_cutCopies))
+                emit cutDone();
+            else
+                emit cutRejected();
+            event->accept();
+            return;
+        }
+        if (event->key() == Qt::Key_Escape) {
+            m_canvas->clearCutRect();
+            event->accept();
+            return;
+        }
+    }
+
+    QGraphicsView::keyPressEvent(event);
+}
+
 void CanvasView::mousePressEvent(QMouseEvent *event)
 {
     if (event->button() == Qt::MiddleButton) {
@@ -228,6 +260,30 @@ void CanvasView::mousePressEvent(QMouseEvent *event)
             event->accept();
             return;
 
+        case Tool::CutOut:
+            // A handle is an item in its own right and wants the press for
+            // itself. Taking every press here is what would keep the sides
+            // of the area from being dragged at all: a side handle sits on
+            // the edge, which counts as inside, so the area would move
+            // instead of growing. The handles of the canvas likewise.
+            if (dynamic_cast<ResizeHandle *>(itemAt(event->pos()))) {
+                QGraphicsView::mousePressEvent(event);
+                return;
+            }
+
+            // Inside the area that is already set, the drag moves it about;
+            // anywhere else it starts a new one.
+            if (m_canvas->hasCutRect() && m_canvas->cutRect().contains(scenePos)) {
+                m_movingCut = true;
+                m_lastCutPos = scenePos;
+            } else {
+                m_settingCut = true;
+                m_cutOrigin = scenePos;
+                m_canvas->setCutRect(QRectF(scenePos, scenePos));
+            }
+            event->accept();
+            return;
+
         case Tool::Select:
             break;
         }
@@ -279,6 +335,31 @@ void CanvasView::mouseMoveEvent(QMouseEvent *event)
         return;
     }
 
+    if (m_settingCut) {
+        const QPointF scenePos = mapToScene(event->pos());
+        QPointF corner = scenePos;
+        if (event->modifiers() & Qt::ShiftModifier) {
+            // Square: the longer of the two sides decides, so the area
+            // follows the pointer rather than jumping away from it.
+            const qreal side = qMax(qAbs(scenePos.x() - m_cutOrigin.x()),
+                                    qAbs(scenePos.y() - m_cutOrigin.y()));
+            corner = m_cutOrigin
+                   + QPointF(scenePos.x() >= m_cutOrigin.x() ? side : -side,
+                             scenePos.y() >= m_cutOrigin.y() ? side : -side);
+        }
+        m_canvas->setCutRect(QRectF(m_cutOrigin, corner));
+        event->accept();
+        return;
+    }
+
+    if (m_movingCut) {
+        const QPointF scenePos = mapToScene(event->pos());
+        m_canvas->moveCutRect(scenePos - m_lastCutPos);
+        m_lastCutPos = scenePos;
+        event->accept();
+        return;
+    }
+
     QGraphicsView::mouseMoveEvent(event);
 }
 
@@ -311,6 +392,17 @@ void CanvasView::mouseReleaseEvent(QMouseEvent *event)
                                                              : tr("Draw stroke"));
         }
         m_activeStroke = nullptr;
+        event->accept();
+        return;
+    }
+
+    if ((m_settingCut || m_movingCut) && event->button() == Qt::LeftButton) {
+        m_settingCut = false;
+        m_movingCut = false;
+        // A click without a drag leaves nothing standing.
+        const QRectF area = m_canvas->cutRect();
+        if (area.width() < 3.0 || area.height() < 3.0)
+            m_canvas->clearCutRect();
         event->accept();
         return;
     }
