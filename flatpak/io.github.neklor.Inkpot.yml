@@ -44,8 +44,8 @@ modules:
       # und nicht git rev-parse v<Version>.
       - type: git
         url: https://github.com/Neklor/Inkpot.git
-        tag: v1.4.0
-        commit: c49ac05c1c42a55b62bfb160bd0b97a4b8f4f3af
+        tag: v1.5.0
+        commit: 1c4e4453ab0858a585f74be4375cd9a568ed1265
 
       # Zum Bauen aus dem Arbeitsverzeichnis stattdessen:
       # - type: dir
