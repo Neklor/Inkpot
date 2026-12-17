@@ -186,9 +186,14 @@ MainWindow::~MainWindow()
 {
     // The scene and the view are children of this window and are torn down
     // only after this body has run. While that happens the scene deletes its
-    // objects and keeps emitting signals - which must no longer reach us.
-    QObject::disconnect(m_scene, nullptr, this, nullptr);
-    QObject::disconnect(m_view, nullptr, this, nullptr);
+    // objects and keeps emitting signals, and nothing may act on them any
+    // more - not this window, and not the object list either. The list holds
+    // a row per object and answers selectionChanged by asking each one
+    // whether it is selected; with an object selected at the time, it would
+    // be asking objects that are already half gone. Everything hanging off
+    // the two is therefore cut loose, not only what leads back here.
+    QObject::disconnect(m_scene, nullptr, nullptr, nullptr);
+    QObject::disconnect(m_view, nullptr, nullptr, nullptr);
 }
 
 void MainWindow::createObjectList()

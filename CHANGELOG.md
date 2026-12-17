@@ -31,6 +31,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   The menu beside the button offers the other way round: copying the area out
   leaves the drawing as it was.
 
+### Fixed
+
+- Closing Inkpot with objects selected ended in a crash instead of a clean
+  exit. It happened once the window was already off the screen, so no
+  drawing was ever lost by it.
+
 
 
 ## [1.4.0] - 2026-12-01
