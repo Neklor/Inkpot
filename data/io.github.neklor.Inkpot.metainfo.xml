@@ -87,6 +87,12 @@
   </screenshots>
 
   <releases>
+    <release version="1.5.0" date="2026-12-18">
+      <description>
+        <p>A rectangular piece can be cut out of the drawing, and it stays an object rather than becoming a picture of one.</p>
+        <p xml:lang="de">Ein rechteckiges Stück lässt sich aus der Zeichnung ausschneiden und bleibt dabei ein Objekt statt ein Bild davon zu werden.</p>
+      </description>
+    </release>
     <release version="1.4.0" date="2026-12-01">
       <description>
         <p>The background can be made transparent, and the bucket can erase the area it finds instead of filling it.</p>
